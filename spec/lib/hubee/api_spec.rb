@@ -105,58 +105,57 @@ RSpec.describe HubEE::Api, type: :api do
       end
     end
 
-    describe "#close_case" do
-      subject(:response) { session.close_case(case_id:) }
+    describe "#close" do
+      subject(:close) { session.close(case_id:, current_status: "IN_PROGRESS", folder_id:) }
 
       let(:case_id) { "3fa85f64-5717-4562-b3fc-2c963f66afa6" }
+      let(:case_url) { "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1/cases/#{case_id}" }
+      let(:folder_url) { "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1/folders/3fa85f64-5717-4562-b3fc-2c963f66afa6" }
 
-      context "when the case is succesfully closed" do
-        before do
-          stub_hubee_close_case
+      before do
+        stub_hubee_close_case
+        stub_hubee_create_event
+        stub_hubee_close_folder
+      end
+
+      shared_examples "a closed case" do
+        it "closes the case" do
+          close
+
+          expect(a_request(:patch, case_url).with(body: {"status" => "CLOSED"})).to have_been_made.once
         end
 
-        it { is_expected.to be_a_success }
+        it "tells the collectivity the case moves to CLOSED" do
+          close
 
-        it "closes the case" do
-          expect(response.code).to eq(204)
+          expect(
+            a_request(:post, "#{case_url}/events")
+              .with(body: hash_including("caseCurrentStatus" => "IN_PROGRESS", "caseNewStatus" => "CLOSED"))
+          ).to have_been_made.once
         end
       end
-    end
 
-    describe "#close_folder" do
-      subject(:response) { session.close_folder(folder_id:) }
+      context "with a folder id" do
+        let(:folder_id) { "3fa85f64-5717-4562-b3fc-2c963f66afa6" }
 
-      let(:folder_id) { "3fa85f64-5717-4562-b3fc-2c963f66afa6" }
-
-      context "when the folder is succesfully closed" do
-        before do
-          stub_hubee_close_folder
-        end
-
-        it { is_expected.to be_a_success }
+        it_behaves_like "a closed case"
 
         it "closes the folder" do
-          expect(response.code).to eq(204)
+          close
+
+          expect(a_request(:patch, folder_url).with(body: {"globalStatus" => "CLOSED"})).to have_been_made.once
         end
       end
-    end
 
-    describe "#create_event" do
-      subject(:response) { session.create_event(case_id:, current_status:, new_status:) }
+      context "without a folder id" do
+        let(:folder_id) { nil }
 
-      let(:case_id) { "3fa85f64-5717-4562-b3fc-2c963f66afa6" }
-      let(:current_status) { "IN_PROGRESS" }
-      let(:new_status) { "CLOSED" }
+        it_behaves_like "a closed case"
 
-      context "when the event is succesfully created" do
-        before do
-          stub_hubee_create_event
-        end
+        it "does not touch any folder" do
+          close
 
-        it { is_expected.to be_a_success }
-
-        it "creates the event" do
-          expect(response.code).to eq(201)
+          expect(a_request(:patch, %r{/teledossiers/v1/folders/})).not_to have_been_made
         end
       end
     end
