@@ -96,9 +96,7 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
                     let(:status) { "DONE" }
 
                     before do
-                      allow(session).to receive(:close_case)
-                      allow(session).to receive(:create_event)
-                      allow(session).to receive(:close_folder)
+                      allow(session).to receive(:close)
                     end
 
                     it "erases the folder id and keeps the case id" do
@@ -109,17 +107,15 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
                         .and not_change { shipment.hubee_case_id }
                     end
 
-                    it "closes the folder" do
-                      expect(session).to receive(:close_case)
-                      expect(session).to receive(:create_event)
-                      expect(session).to receive(:close_folder)
+                    it "closes the case and its folder" do
+                      expect(session).to receive(:close).with(case_id: "1234", current_status: "SENT", folder_id: "folder_uuid")
                       interactor
                     end
 
                     context "when HubEE fails while closing the case" do
                       before do
                         attempts = 0
-                        allow(session).to receive(:close_case) do
+                        allow(session).to receive(:close) do
                           attempts += 1
                           raise HubEE::Api::Error, "HubEE unreachable on PATCH" if attempts == 1
                         end
@@ -129,7 +125,7 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
                         expect { described_class.call(notification: notification_hash) }.to raise_error(HubEE::Api::Error)
                         described_class.call(notification: notification_hash)
 
-                        expect(session).to have_received(:close_folder).with(folder_id: "folder_uuid")
+                        expect(session).to have_received(:close).with(case_id: "1234", current_status: "SENT", folder_id: "folder_uuid").twice
                         expect(shipment.reload).to have_attributes(hubee_status: "done", hubee_folder_id: nil)
                       end
                     end
@@ -152,16 +148,12 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
                   let(:closed_status) { :done }
 
                   before do
-                    allow(session).to receive(:close_case)
-                    allow(session).to receive(:create_event)
-                    allow(session).to receive(:close_folder)
+                    allow(session).to receive(:close)
                   end
 
                   shared_examples "a notification for a closed shipment" do
                     it "does not close the case again" do
-                      expect(session).not_to receive(:close_case)
-                      expect(session).not_to receive(:create_event)
-                      expect(session).not_to receive(:close_folder)
+                      expect(session).not_to receive(:close)
                       interactor
                     end
 
@@ -208,16 +200,13 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
                   let(:status) { "DONE" }
 
                   before do
-                    allow(session).to receive(:close_case)
-                    allow(session).to receive(:create_event)
-                    allow(session).to receive(:close_folder)
+                    allow(session).to receive(:close)
                   end
 
                   it "closes the case and the folder, then erases the folder id" do
                     interactor
 
-                    expect(session).to have_received(:close_case).with(case_id: "1234")
-                    expect(session).to have_received(:close_folder).with(folder_id: "folder_uuid")
+                    expect(session).to have_received(:close).with(case_id: "1234", current_status: "SENT", folder_id: "folder_uuid")
                     expect(shipment.reload).to have_attributes(hubee_status: "done", hubee_folder_id: nil)
                   end
                 end
@@ -227,12 +216,11 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
                   let(:status) { "DONE" }
 
                   before do
-                    allow(session).to receive(:close_case)
-                    allow(session).to receive(:create_event)
+                    allow(session).to receive(:close)
                   end
 
-                  it "does not close the folder" do
-                    expect(session).not_to receive(:close_folder)
+                  it "closes the case without a folder" do
+                    expect(session).to receive(:close).with(case_id: "1234", current_status: "SENT", folder_id: nil)
                     interactor
                   end
 

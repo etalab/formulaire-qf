@@ -15,30 +15,10 @@ class HubEE::Api
     get(url, query_params: {maxResult: ACTIVE_SUBSCRIPTIONS_LIMIT, status: "Actif", processCode: "FormulaireQF"})
   end
 
-  def close_case(case_id:)
-    url = "#{Settings.hubee.base_url}/teledossiers/v1/cases/#{case_id}"
-
-    patch(url, body: {"status" => "CLOSED"})
-  end
-
-  def close_folder(folder_id:)
-    url = "#{Settings.hubee.base_url}/teledossiers/v1/folders/#{folder_id}"
-
-    patch(url, body: {"globalStatus" => "CLOSED"})
-  end
-
-  def create_event(case_id:, current_status:, new_status:)
-    url = "#{Settings.hubee.base_url}/teledossiers/v1/cases/#{case_id}/events"
-    body = {
-      "message" => "Dossier traité par le service.",
-      "actionType" => "STATUS_UPDATE",
-      "author" => "DINUM",
-      "notification" => true,
-      "caseCurrentStatus" => current_status,
-      "caseNewStatus" => new_status,
-    }
-
-    post(url, body:)
+  def close(case_id:, current_status:, folder_id:)
+    close_case(case_id:)
+    create_event(case_id:, current_status:, new_status: "CLOSED")
+    close_folder(folder_id:) if folder_id.present?
   end
 
   def create_folder(folder:)
@@ -95,6 +75,32 @@ class HubEE::Api
   end
 
   private
+
+  def close_case(case_id:)
+    url = "#{Settings.hubee.base_url}/teledossiers/v1/cases/#{case_id}"
+
+    patch(url, body: {"status" => "CLOSED"})
+  end
+
+  def close_folder(folder_id:)
+    url = "#{Settings.hubee.base_url}/teledossiers/v1/folders/#{folder_id}"
+
+    patch(url, body: {"globalStatus" => "CLOSED"})
+  end
+
+  def create_event(case_id:, current_status:, new_status:)
+    url = "#{Settings.hubee.base_url}/teledossiers/v1/cases/#{case_id}/events"
+    body = {
+      "message" => "Dossier traité par le service.",
+      "actionType" => "STATUS_UPDATE",
+      "author" => "DINUM",
+      "notification" => true,
+      "caseCurrentStatus" => current_status,
+      "caseNewStatus" => new_status,
+    }
+
+    post(url, body:)
+  end
 
   def access_token
     @access_token ||= request_auth_token

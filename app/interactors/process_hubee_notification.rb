@@ -9,7 +9,7 @@ class ProcessHubEENotification < BaseInteractor
     return unless event.sent? && event.status_update?
 
     if event.processable? && !shipment&.closed?
-      close_folder if event.final_status?
+      close_case if event.final_status?
       shipment&.update_hubee_status!(event.case_new_status)
     end
 
@@ -24,17 +24,14 @@ class ProcessHubEENotification < BaseInteractor
 
   private
 
-  def close_folder
-    session.close_case(case_id: notification.case_id)
-    session.create_event(case_id: notification.case_id, current_status: event.case_current_status, new_status: "CLOSED")
-    if shipment
-      session.close_folder(folder_id: shipment.hubee_folder_id)
-    else
-      Sentry.capture_message(
-        "No shipment found for case_id: #{notification.case_id}, cannot delete folder.",
-        fingerprint: ["hubee-notification-without-shipment", notification.case_id]
-      )
-    end
+  def close_case
+    session.close(case_id: notification.case_id, current_status: event.case_current_status, folder_id: shipment&.hubee_folder_id)
+    return if shipment
+
+    Sentry.capture_message(
+      "No shipment found for case_id: #{notification.case_id}, cannot delete folder.",
+      fingerprint: ["hubee-notification-without-shipment", notification.case_id]
+    )
   end
 
   def event
