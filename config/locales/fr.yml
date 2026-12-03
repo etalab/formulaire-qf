@@ -168,5 +168,13 @@ fr:
     no_data: Aucune donnée
     pivot_identity:
       missing_birthdate: (Date de naissance manquante)
+    show:
+      your_collectivity: votre collectivité
+      error_code: "Code de l'erreur : %{status}"
+      "404":
+        title: Ce lien ne fonctionne plus
+        lead_html: Le lien de confirmation que vous avez suivi est incomplet ou trop ancien.
+        text_html: Ce lien ne permet pas de savoir si votre quotient familial a été transmis à %{collectivity}. En cas de doute, recommencez la démarche.
+        button: Recommencer la démarche
 
 

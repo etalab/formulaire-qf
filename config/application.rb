@@ -33,6 +33,7 @@ module QuotientFamilial
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
     config.active_job.queue_adapter = :good_job
+    config.exceptions_app = ->(env) { ErrorsController.action(:show).call(env) }
 
     # Configuration for the application, engines, and railties goes here.
     #
