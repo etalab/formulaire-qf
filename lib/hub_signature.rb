@@ -20,6 +20,6 @@ class HubSignature
   private
 
   def verify_token
-    Rails.application.credentials.webhook_verify_token!
+    Settings.credentials.webhook_verify_token.presence || raise(KeyError, ":webhook_verify_token is blank")
   end
 end
