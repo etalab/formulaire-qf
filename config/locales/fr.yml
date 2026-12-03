@@ -181,5 +181,10 @@ fr:
         lead_html: Pour protéger vos données, nous n'avons rien transmis à %{collectivity}.
         text_html: "Recommencez la démarche : vous vous connecterez à nouveau avec FranceConnect, puis vous pourrez transmettre votre quotient familial."
         button: Recommencer la démarche
+      "500":
+        title: Le service ne répond pas pour le moment
+        lead_html: Le problème vient de notre service, pas de vous. Notre équipe technique a été prévenue.
+        text_html: Réessayez dans quelques minutes. Si vous n'avez pas vu la page de confirmation, votre quotient familial n'a pas été transmis à %{collectivity}.
+        button: Réessayer
 
 

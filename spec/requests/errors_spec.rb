@@ -71,4 +71,34 @@ RSpec.describe "Error pages", type: :request do
       expect(page.text).to include("Code de l'erreur : 422")
     end
   end
+
+  describe "a crash of the service" do
+    before do
+      OmniAuth.config.test_mode = true
+      OmniAuth.config.mock_auth[:france_connect] = OmniAuth::AuthHash.new(
+        provider: :france_connect,
+        credentials: {token: "token", id_token: "id_token"},
+        extra: {raw_info: build(:france_connect_payload)}
+      )
+      stub_request(:get, %r{particulier.api.gouv.fr/v3/dss/quotient_familial}).to_timeout
+    end
+
+    after do
+      OmniAuth.config.mock_auth.delete(:france_connect)
+      OmniAuth.config.test_mode = false
+    end
+
+    it "tells the parent the problem is ours and that nothing was sent without a confirmation page" do
+      get collectivity_path(collectivity.siret)
+
+      get "/callback"
+
+      expect(response).to have_http_status(:internal_server_error)
+      expect(page.at("h1").text).to eq("Le service ne répond pas pour le moment")
+      expect(page.text).to include("Le problème vient de notre service, pas de vous. Notre équipe technique a été prévenue.")
+      expect(page.text).to include("Si vous n'avez pas vu la page de confirmation, votre quotient familial n'a pas été transmis à Majastres.")
+      expect(page.at_xpath("//a[contains(., 'Réessayer')]")["href"]).to eq(collectivity_path(collectivity.siret))
+      expect(page.text).to include("Code de l'erreur : 500")
+    end
+  end
 end
