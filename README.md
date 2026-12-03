@@ -6,11 +6,15 @@ Pour l'API, consulter le [swagger](/docs/swagger.yaml)
 
 ### Database setup
 
-Ask a dev for the 3 keys necessary to decrypt the secrets :
+Ask a dev for the keys necessary to decrypt the development secrets :
 
 - `config/master.key` (optional for dev)
 - `config/credentials/development.key`
-- `config/credentials/test.key`
+
+The tests need no key: their fake values are in `config/settings/test.yml`. They reach
+the test database over the Unix socket as your OS user, which needs a Postgres role
+that is superuser, or that owns the test databases (`postgresql_setup.txt` gives them
+to `quotient_familial`).
 
 Then execute:
 

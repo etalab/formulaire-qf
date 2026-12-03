@@ -130,7 +130,7 @@ if [ -n "$CREATED_BRANCH" ]; then
   git -C "$PRIMARY_ROOT" config "branch.$CREATED_BRANCH.createdByWorktreeScript" true
 fi
 
-for key_file in config/master.key config/credentials/development.key config/credentials/test.key; do
+for key_file in config/master.key config/credentials/development.key; do
   [ -e "$PRIMARY_ROOT/$key_file" ] && cp "$PRIMARY_ROOT/$key_file" "$WORKTREE_PATH/$key_file"
 done
 
