@@ -43,7 +43,7 @@ module ApiParticulier
         end
 
         error = error_payload(payload)
-        track_error(error, response["X-Request-Id"]) unless response.is_a?(Net::HTTPSuccess)
+        track_error(error, response["X-Request-Id"]) unless parent_unknown?(error)
 
         error
       end
