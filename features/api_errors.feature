@@ -19,6 +19,7 @@ Fonctionnalité: Gestion des erreurs API
     Et la page contient "Une erreur est survenue"
     Et la page contient "Votre attestation MSA sur le site de la MSA"
     Et la page contient "Votre attestation CAF sur le site de la CAF"
+    Et la page contient "Un rapport d'erreur a été transmis"
 
   Scénario: HubEE ne répond pas
     Sachant que j'ai un compte sur FranceConnect
@@ -36,6 +37,7 @@ Fonctionnalité: Gestion des erreurs API
     Et la page contient "L'allocataire n'est pas référencé auprès des caisses éligibles."
     Et la page contient "Votre attestation CAF sur le site de la CAF."
     Et la page contient "Votre attestation MSA sur le site de la MSA."
+    Et la page ne contient pas "Un rapport d'erreur a été transmis"
 
   Scénario: Après un quotient familial introuvable, la personne suivante ne voit pas le nom du parent
     Sachant que j'ai un compte sur FranceConnect
@@ -55,3 +57,11 @@ Fonctionnalité: Gestion des erreurs API
     Et la page contient "Le dossier allocataire n'a pas été trouvé auprès de la CNAF."
     Et la page contient "Votre attestation CAF sur le site de la CAF."
     Et la page contient "Votre attestation MSA sur le site de la MSA."
+    Et la page ne contient pas "Un rapport d'erreur a été transmis"
+
+  Scénario: Le fournisseur de mon quotient familial est en panne
+    Sachant que j'ai un compte sur FranceConnect
+    Et que le fournisseur de mon quotient familial est en panne
+    Quand je clique sur "S'identifier avec FranceConnect"
+    Alors la page contient "Une erreur inattendue est survenue lors de la collecte des données"
+    Et la page contient "Un rapport d'erreur a été transmis"

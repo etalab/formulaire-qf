@@ -20,6 +20,7 @@ class SessionsController < ApplicationController
       flash[:error] = {
         title: t("shipments.qf_v2_error.title"),
         text: t("shipments.qf_v2_error.text", message: result.message),
+        report_sent: result.report_sent,
       }
     end
   end

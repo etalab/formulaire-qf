@@ -37,6 +37,7 @@ class ShipmentsController < ApplicationController
       flash[:error] = {
         title: t(".hubee_error.title"),
         text: t(".hubee_error.text", collectivity: @collectivity.display_name),
+        report_sent: true,
       }
       redirect_to collectivity_shipment_error_path(@collectivity.siret)
     end

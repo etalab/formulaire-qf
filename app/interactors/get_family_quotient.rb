@@ -1,7 +1,7 @@
 class GetFamilyQuotient < BaseInteractor
   def call
     if error?
-      context.fail!(message: error_message)
+      context.fail!(message: error_message, report_sent: quotient_familial["report_sent"])
     else
       context.quotient_familial = quotient_familial
     end

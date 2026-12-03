@@ -36,6 +36,7 @@ Fonctionnalité: Sélectionner une collectivité
     Et que je me rend sur la page de "Sainville"
     Alors la page ne contient pas "Sainville"
     Et la page contient "Collectivité non trouvée"
+    Et la page ne contient pas "Un rapport d'erreur a été transmis"
 
   Scénario: Je ne peux pas ne sélectionner aucune collectivité
     Quand je clique sur "Suivant"
