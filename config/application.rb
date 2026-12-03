@@ -33,7 +33,16 @@ module QuotientFamilial
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
     config.active_job.queue_adapter = :good_job
-    config.exceptions_app = ->(env) { ErrorsController.action(:show).call(env) }
+    config.exceptions_app = ->(env) do
+      request = ActionDispatch::Request.new(env)
+      request.formats = [:json] if request.get_header("action_dispatch.original_path").start_with?("/api/")
+
+      if request.format.json?
+        ActionDispatch::PublicExceptions.new(Rails.public_path).call(env)
+      else
+        ErrorsController.action(:show).call(env)
+      end
+    end
 
     # Configuration for the application, engines, and railties goes here.
     #

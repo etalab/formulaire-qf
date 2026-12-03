@@ -10,6 +10,6 @@ class ErrorsController < ApplicationController
     @collectivity = Current.collectivity if Current.collectivity.persisted?
     @browser_title = "#{t(".#{@status}.title")} | #{t("layout.title")}"
 
-    render status: @status
+    render status: @status, formats: :html
   end
 end

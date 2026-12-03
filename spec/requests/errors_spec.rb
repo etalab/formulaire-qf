@@ -50,6 +50,38 @@ RSpec.describe "Error pages", type: :request do
     end
   end
 
+  describe "a request that is not for a page" do
+    it "answers an error under /api with Rails' JSON error body" do
+      get "/api/une-route-qui-n-existe-pas"
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body).to eq("status" => 404, "error" => "Not Found")
+    end
+
+    it "answers a request that asks for JSON with Rails' JSON error body" do
+      get "/une-page-qui-n-existe-pas", headers: {"Accept" => "application/json"}
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body).to eq("status" => 404, "error" => "Not Found")
+    end
+  end
+
+  describe "a request that asks for neither HTML nor JSON" do
+    it "shows the broken link page to a tool that accepts any format, as curl and link checkers do" do
+      get "/une-page-qui-n-existe-pas", headers: {"Accept" => "*/*"}
+
+      expect(response).to have_http_status(:not_found)
+      expect(page.at("h1").text).to eq("Ce lien ne fonctionne plus")
+    end
+
+    it "shows the broken link page to a request for plain text" do
+      get "/une-page-qui-n-existe-pas", headers: {"Accept" => "text/plain"}
+
+      expect(response).to have_http_status(:not_found)
+      expect(page.at("h1").text).to eq("Ce lien ne fonctionne plus")
+    end
+  end
+
   describe "a form left open too long" do
     around do |example|
       ActionController::Base.allow_forgery_protection = true
