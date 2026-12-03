@@ -125,12 +125,12 @@ RSpec.describe HubEE::Api, type: :api do
           expect(a_request(:patch, case_url).with(body: {"status" => "CLOSED"})).to have_been_made.once
         end
 
-        it "tells the collectivity the case moves to CLOSED" do
+        it "records the move to CLOSED on the case without notifying the collectivity" do
           close
 
           expect(
             a_request(:post, "#{case_url}/events")
-              .with(body: hash_including("caseCurrentStatus" => "IN_PROGRESS", "caseNewStatus" => "CLOSED"))
+              .with(body: hash_including("caseCurrentStatus" => "IN_PROGRESS", "caseNewStatus" => "CLOSED", "notification" => false))
           ).to have_been_made.once
         end
       end

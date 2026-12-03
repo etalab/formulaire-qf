@@ -94,7 +94,7 @@ class HubEE::Api
       "message" => "Dossier traité par le service.",
       "actionType" => "STATUS_UPDATE",
       "author" => "DINUM",
-      "notification" => true,
+      "notification" => false,
       "caseCurrentStatus" => current_status,
       "caseNewStatus" => new_status,
     }
