@@ -2,13 +2,13 @@
 
 <div class="fr-my-7w fr-mt-md-10w fr-mb-md-10w fr-grid-row">
   <div class="fr-col-12 fr-col-md-8">
-    <h1><%= t(".#{@status}.title") %></h1>
-    <p class="fr-text--lead fr-mb-3w"><%= t(".#{@status}.lead_html", collectivity:) %></p>
-    <p class="fr-mb-5w"><%= t(".#{@status}.text_html", collectivity:) %></p>
+    <h1><%= t(".#{@copy}.title") %></h1>
+    <p class="fr-text--lead fr-mb-3w"><%= t(".#{@copy}.lead_html", collectivity:) %></p>
+    <p class="fr-mb-5w"><%= t(".#{@copy}.text_html", collectivity:) %></p>
 
     <ul class="fr-btns-group fr-btns-group--inline-md fr-btns-group--icon-right">
       <li>
-        <%= link_to t(".#{@status}.button"), @collectivity ? collectivity_path(@collectivity.siret) : collectivities_path, class: "fr-btn fr-icon-arrow-right-line" %>
+        <%= link_to t(".#{@copy}.button"), @collectivity ? collectivity_path(@collectivity.siret) : collectivities_path, class: "fr-btn fr-icon-arrow-right-line" %>
       </li>
       <li>
         <%= link_to t("header.faq"), faq_path, class: "fr-btn fr-btn--secondary" %>

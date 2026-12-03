@@ -48,6 +48,14 @@ RSpec.describe "Error pages", type: :request do
       expect(page.text).to include("a été transmis à votre collectivité.")
       expect(page.at_xpath("//a[contains(., 'Recommencer la démarche')]")["href"]).to eq(collectivities_path)
     end
+
+    it "shows a badly encoded collectivité address as a broken link, with its own code" do
+      get "/collectivites/%FF"
+
+      expect(response).to have_http_status(:bad_request)
+      expect(page.at("h1").text).to eq("Ce lien ne fonctionne plus")
+      expect(page.text).to include("Code de l'erreur : 400")
+    end
   end
 
   describe "a request that is not for a page" do
@@ -79,6 +87,32 @@ RSpec.describe "Error pages", type: :request do
 
       expect(response).to have_http_status(:not_found)
       expect(page.at("h1").text).to eq("Ce lien ne fonctionne plus")
+    end
+  end
+
+  describe "a request whose parameters cannot be read" do
+    it "answers a link with a badly encoded address with its 400, not a crash" do
+      get "/faq?q=%"
+
+      expect(response).to have_http_status(:bad_request)
+    end
+
+    it "answers an unreadable JSON body with its 400, not a crash" do
+      post collectivity_shipments_path(collectivity.siret), params: "{", headers: {"Content-Type" => "application/json"}
+
+      expect(response).to have_http_status(:bad_request)
+    end
+
+    it "answers an unknown address with a badly encoded query with its 404, not a crash" do
+      get "/une-page-qui-n-existe-pas?q=%"
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "answers an unknown address with an unreadable JSON body with its 404, not a crash" do
+      post "/une-page-qui-n-existe-pas", params: "{", headers: {"Content-Type" => "application/json"}
+
+      expect(response).to have_http_status(:not_found)
     end
   end
 
