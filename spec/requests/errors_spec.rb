@@ -49,4 +49,26 @@ RSpec.describe "Error pages", type: :request do
       expect(page.at_xpath("//a[contains(., 'Recommencer la démarche')]")["href"]).to eq(collectivities_path)
     end
   end
+
+  describe "a form left open too long" do
+    around do |example|
+      ActionController::Base.allow_forgery_protection = true
+      example.run
+    ensure
+      ActionController::Base.allow_forgery_protection = false
+    end
+
+    it "tells the parent that nothing was sent to their collectivité, and brings them back to its page" do
+      get collectivity_path(collectivity.siret)
+
+      delete logout_path, params: {authenticity_token: "expired"}
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(page.at("h1").text).to eq("La page est restée ouverte trop longtemps")
+      expect(page.text).to include("Pour protéger vos données, nous n'avons rien transmis à Majastres.")
+      expect(page.text).to include("Recommencez la démarche : vous vous connecterez à nouveau avec FranceConnect, puis vous pourrez transmettre votre quotient familial.")
+      expect(page.at_xpath("//a[contains(., 'Recommencer la démarche')]")["href"]).to eq(collectivity_path(collectivity.siret))
+      expect(page.text).to include("Code de l'erreur : 422")
+    end
+  end
 end
