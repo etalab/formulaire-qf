@@ -6,7 +6,7 @@
 - Lint: `bundle exec rubocop` (auto-fix: `bundle exec rubocop -A`)
 - Security scan: `bundle exec brakeman -q` (run by CI)
 - Auto-test on save: `bundle exec guard`
-- Booting needs the gitignored keys `config/credentials/development.key` and `test.key` (`config/master.key` optional in dev).
+- Booting in development needs the gitignored key `config/credentials/development.key` (`config/master.key` optional). Tests need no key: their fake values are in `config/settings/test.yml`, and the test database is reached over the Unix socket as the OS user.
 
 ## Workflow
 

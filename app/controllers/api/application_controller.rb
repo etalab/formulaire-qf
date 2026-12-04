@@ -5,7 +5,7 @@ class Api::ApplicationController < ActionController::API
 
   def authenticate
     authenticate_or_request_with_http_token do |token, options|
-      ActiveSupport::SecurityUtils.secure_compare(token, Rails.application.credentials.api_key)
+      ActiveSupport::SecurityUtils.secure_compare(token, Settings.credentials.api_key)
     end
   end
 end

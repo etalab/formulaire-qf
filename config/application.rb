@@ -15,6 +15,13 @@ require "action_view/railtie"
 require "action_cable/engine"
 require "rails/test_unit/railtie"
 
+# Before the config gem's hook: config/settings.yml reads the credentials
+# before config/environments/test.rb loads. Without this, test falls back
+# to config/credentials.yml.enc and whatever key the machine holds.
+ActiveSupport.on_load(:before_configuration) do
+  config.credentials.content_path = config.root.join("config/credentials/test.yml.enc") if Rails.env.test?
+end
+
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)

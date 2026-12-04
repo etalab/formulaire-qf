@@ -19,7 +19,7 @@ module INSEESirenePublic
     end
 
     def api_key
-      Rails.application.credentials.insee_sirene_public_api_key
+      Settings.credentials.insee_sirene_public_api_key
     end
   end
 end

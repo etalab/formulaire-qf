@@ -6,7 +6,7 @@ RSpec.describe HubSignature do
   describe "#valid?" do
     subject { described_class.new(value, body) }
 
-    let(:verify_token) { Rails.application.credentials.webhook_verify_token! }
+    let(:verify_token) { Settings.credentials.webhook_verify_token }
 
     context "without body nor value" do
       let(:body) { nil }
@@ -29,6 +29,17 @@ RSpec.describe HubSignature do
         let(:body) { "whatever else" }
 
         it { is_expected.not_to be_valid }
+      end
+    end
+
+    context "when no verify token is configured" do
+      let(:body) { "whatever" }
+      let(:value) { "sha256=#{"0" * 64}" }
+
+      before { allow(Settings.credentials).to receive(:webhook_verify_token).and_return(nil) }
+
+      it "refuses to check the signature" do
+        expect { subject.valid? }.to raise_error(KeyError)
       end
     end
   end

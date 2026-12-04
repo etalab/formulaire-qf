@@ -14,10 +14,10 @@ class HubEE::Base
   end
 
   def consumer_key
-    Rails.application.credentials.hubee.admin.client_id
+    Settings.credentials.hubee.admin.client_id
   end
 
   def consumer_secret
-    Rails.application.credentials.hubee.admin.client_secret
+    Settings.credentials.hubee.admin.client_secret
   end
 end
