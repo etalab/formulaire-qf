@@ -13,8 +13,8 @@ Fonctionnalité: Ouvrir la page de transmission sans quotient familial récupér
     Et que je n'ai pas de données de quotient familial ni chez la CAF ni chez MSA
     Et que je me rends sur la page d'accueil
     Et que je clique sur le premier "Débuter la démarche"
-    Et que je sélectionne "(04) Majastres" pour "Nom de la collectivité"
-    Et que je clique sur "Suivant"
+    Et que je cherche "Majastres"
+    Et que je clique sur "Majastres"
     Et que je clique sur "S'identifier avec FranceConnect"
     Quand je me rends sur la page de transmission de "Majastres"
     Alors la page contient "Je m'identifie via FranceConnect"
@@ -25,8 +25,8 @@ Fonctionnalité: Ouvrir la page de transmission sans quotient familial récupér
     Et que j'ai un quotient familial CAF sans enfants via France Connect
     Et que je me rends sur la page d'accueil
     Et que je clique sur le premier "Débuter la démarche"
-    Et que je sélectionne "(04) Majastres" pour "Nom de la collectivité"
-    Et que je clique sur "Suivant"
+    Et que je cherche "Majastres"
+    Et que je clique sur "Majastres"
     Et que je clique sur "S'identifier avec FranceConnect"
     Et que la page contient "Je relis et transmets mes données à Majastres (04)"
     Quand je me rends sur la page de transmission de "Barcelonnette"

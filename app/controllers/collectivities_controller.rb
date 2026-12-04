@@ -3,9 +3,11 @@ class CollectivitiesController < ApplicationController
   before_action :move_params_to_session, only: :show
 
   def index
-    @collectivities = Collectivity.active.order(:departement, :name).map do |collectivity|
-      CollectivityDecorator.new(collectivity)
-    end
+    @query = params[:q].to_s.strip
+    return if ServedCommune.normalize(@query).length < 2
+
+    @results = Collectivity.active.search(@query).to_a
+    @browser_title = "#{t(".results", count: @results.size, query: @query)} | #{@browser_title}"
   end
 
   def show
