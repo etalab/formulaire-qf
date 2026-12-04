@@ -13,4 +13,12 @@ module ProviderStubs::GeoApi
     end
     communes + filler
   end
+
+  def stub_geo_api_communes(status: 200, body: geo_api_communes(BOHARS, GUIPAVAS, MAJASTRES, ILE_DE_SEIN).to_json)
+    stub_request(:get, "https://geo.api.gouv.fr/communes?fields=nom,code,codesPostaux,codeEpci").to_return(
+      status:,
+      headers: {"Content-Type" => "application/json"},
+      body:
+    )
+  end
 end

@@ -8,6 +8,8 @@ class Collectivity < ApplicationRecord
   validates :siret, uniqueness: true
   validates :siret, siret: true, unless: -> { test_siret? }
 
+  after_save_commit -> { SyncServedCommunesJob.perform_later(self) }, if: :saved_change_to_code_cog?
+
   has_many :shipments, dependent: :destroy
   has_many :served_communes, dependent: :delete_all
 

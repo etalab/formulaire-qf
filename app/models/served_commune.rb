@@ -13,12 +13,12 @@ class ServedCommune < ApplicationRecord
       .squish
   end
 
-  def self.sync(communes)
+  def self.sync(communes, collectivities = Collectivity.all)
     raise IncompleteList, "geo.api listed #{communes.size} communes, fewer than #{MIN_COMMUNES}: the list may be cut off" if communes.size < MIN_COMMUNES
 
     by_code = communes.index_by { |commune| commune["code"] }
     by_epci = communes.group_by { |commune| commune["codeEpci"] }
-    rows = Collectivity.find_each.flat_map do |collectivity|
+    rows = collectivities.flat_map do |collectivity|
       [by_code[collectivity.code_cog], *by_epci[collectivity.siret.first(9)]]
         .compact
         .uniq { |commune| commune["code"] }
@@ -34,7 +34,7 @@ class ServedCommune < ApplicationRecord
     end
 
     transaction do
-      delete_all
+      where(collectivity: collectivities).delete_all
       insert_all!(rows) # rubocop:disable Rails/SkipsModelValidations
     end
   end

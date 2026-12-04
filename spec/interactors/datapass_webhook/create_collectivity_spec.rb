@@ -12,6 +12,10 @@ RSpec.describe DatapassWebhook::CreateCollectivity, type: :interactor do
 
         expect(Collectivity.find_by!(siret: "13002526500013")).to be_inactive
       end
+
+      it "computes its served communes at once" do
+        expect { interactor }.to have_enqueued_job(SyncServedCommunesJob).with(an_instance_of(Collectivity))
+      end
     end
 
     context "when the collectivity is already in service" do
@@ -34,6 +38,18 @@ RSpec.describe DatapassWebhook::CreateCollectivity, type: :interactor do
           departement: "75",
           editor: "editor-1"
         )
+      end
+
+      it "computes its served communes again, as its seat commune changed" do
+        expect { interactor }.to have_enqueued_job(SyncServedCommunesJob).with(collectivity)
+      end
+
+      context "when its seat commune is the same" do
+        before { collectivity.update!(code_cog: "75107") }
+
+        it "leaves its served communes to the nightly sync" do
+          expect { interactor }.not_to have_enqueued_job(SyncServedCommunesJob)
+        end
       end
     end
   end
