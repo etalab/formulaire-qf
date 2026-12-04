@@ -15,3 +15,7 @@ Fonctionnalité: Consulter les pages statiques
   Scénario: Je me rends sur les CGU administrations
     Et que je clique sur "Conditions Générales d'utilisations - Administrations"
     Alors la page contient "Conditions Générales d'Utilisation du formulaire national de transmission du quotient familial (QF) - à destination des administrations"
+
+  Scénario: Je me rends sur les statistiques
+    Et que je clique sur "Statistiques"
+    Alors la page contient "Statistiques du formulaire national de transmission du quotient familial"
