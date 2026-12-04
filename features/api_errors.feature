@@ -14,7 +14,7 @@ Fonctionnalité: Gestion des erreurs API
     Et que j'ai un quotient familial CAF sans enfants via France Connect
     Et que l'envoi d'un dossier à hubee échouera
     Et que je clique sur "S'identifier avec FranceConnect"
-    Quand je clique sur "Transmettre les données à la collectivité"
+    Quand je clique sur "Transmettre mes données à Majastres (04)"
     Alors la page contient "L'envoi de votre quotient familial à votre collectivité n'a pas fonctionné"
     Et la page contient "Une erreur est survenue"
     Et la page contient "Votre attestation MSA sur le site de la MSA"
@@ -25,7 +25,7 @@ Fonctionnalité: Gestion des erreurs API
     Et que j'ai un quotient familial CAF sans enfants via France Connect
     Et que hubee ne répond pas
     Et que je clique sur "S'identifier avec FranceConnect"
-    Quand je clique sur "Transmettre les données à la collectivité"
+    Quand je clique sur "Transmettre mes données à Majastres (04)"
     Alors la page contient "L'envoi de votre quotient familial à votre collectivité n'a pas fonctionné"
 
   Scénario: Je n'ai pas de données de quotient familial ni chez la CAF ni chez MSA

@@ -36,7 +36,7 @@ Fonctionnalité: Transmettre mes informations
   Scénario: Je transmet mes données
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
-    Quand je clique sur "Transmettre les données à la collectivité"
+    Quand je clique sur "Transmettre mes données à Majastres (04)"
     Alors la page contient "Vos informations ont bien été transmises à Majastres (04)"
     Et la page contient la référence de ma demande
     Et la page ne contient pas "Retourner sur le site de ma collectivité"
@@ -44,7 +44,7 @@ Fonctionnalité: Transmettre mes informations
   Scénario: Après avoir transmis mes données, je dois m'identifier de nouveau pour les transmettre encore
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
-    Et que je clique sur "Transmettre les données à la collectivité"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
     Et que la page contient "Vos informations ont bien été transmises à Majastres (04)"
     Quand je me rends sur la page de transmission de "Majastres"
     Alors la page contient "Je m'identifie via FranceConnect"
@@ -54,7 +54,7 @@ Fonctionnalité: Transmettre mes informations
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
     Et que la page contient "Johnny Paul René TESTMAN"
-    Quand je clique sur "Transmettre les données à la collectivité"
+    Quand je clique sur "Transmettre mes données à Majastres (04)"
     Alors la page contient "Vos informations ont bien été transmises à Majastres (04)"
     Et la page contient la référence de ma demande
     Et la page contient "Retourner sur le site de ma collectivité"
@@ -66,7 +66,7 @@ Fonctionnalité: Transmettre mes informations
     Et que hubee ne répond pas
     Et que je clique sur "S'identifier avec FranceConnect"
     Et que la page contient "Johnny Paul René TESTMAN"
-    Quand je clique sur "Transmettre les données à la collectivité"
+    Quand je clique sur "Transmettre mes données à Majastres (04)"
     Alors la page contient "L'envoi de votre quotient familial à votre collectivité n'a pas fonctionné"
     Et la page ne contient pas "Johnny Paul René TESTMAN"
     Et la page ne contient pas "Se déconnecter"
@@ -76,7 +76,7 @@ Fonctionnalité: Transmettre mes informations
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
     Et que je garde la page de transmission ouverte dans un autre onglet
-    Et que je clique sur "Transmettre les données à la collectivité"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
     Et que la page contient "Vos informations ont bien été transmises à Majastres (04)"
     Quand je transmets les données depuis l'autre onglet
     Alors la page contient "Je m'identifie via FranceConnect"
@@ -85,7 +85,7 @@ Fonctionnalité: Transmettre mes informations
   Scénario: Après avoir transmis mes données, renvoyer le formulaire ne les transmet pas une deuxième fois
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
-    Et que je clique sur "Transmettre les données à la collectivité"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
     Et que la page contient "Vos informations ont bien été transmises à Majastres (04)"
     Et que hubee peut recevoir un deuxième dossier
     Quand j'envoie le formulaire de transmission de "Majastres"
@@ -97,7 +97,7 @@ Fonctionnalité: Transmettre mes informations
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que hubee ne répond pas
     Et que je clique sur "S'identifier avec FranceConnect"
-    Et que je clique sur "Transmettre les données à la collectivité"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
     Et que la page contient "L'envoi de votre quotient familial à votre collectivité n'a pas fonctionné"
     Quand je me rends sur la page de transmission de "Majastres"
     Alors la page contient "Je m'identifie via FranceConnect"
@@ -112,14 +112,14 @@ Fonctionnalité: Transmettre mes informations
     Et que j'arrive sur le formulaire depuis le portail de ma collectivité
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
-    Quand je clique sur "Transmettre les données à la collectivité"
+    Quand je clique sur "Transmettre mes données à Majastres (04)"
     Alors la page contient "Retourner sur le site de ma collectivité"
 
   Scénario: Après une première transmission, je transmets mes données à une deuxième collectivité
     Etant donné l'existence de la collectivité de Barcelonnette
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
-    Et que je clique sur "Transmettre les données à la collectivité"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
     Quand je me rend sur la page de "Barcelonnette"
     Et que je clique sur "S'identifier avec FranceConnect"
     Alors la page contient "Je relis et transmets mes données à Barcelonnette (04)"
@@ -134,7 +134,7 @@ Fonctionnalité: Transmettre mes informations
     Et que je sélectionne "(13) Verifville" pour "Nom de la collectivité"
     Et que je clique sur "Suivant"
     Et que je clique sur "S'identifier avec FranceConnect"
-    Et que je clique sur "Transmettre les données à la collectivité"
+    Et que je clique sur "Transmettre mes données à Verifville (13)"
     Alors la page contient "Vos informations ont bien été transmises à Verifville (13)"
     Et la page ne contient pas "Retourner sur le site de ma collectivité"
     Et hubee n'a reçu aucun fichier contenant "DOSSIER-MAJASTRES"
@@ -143,7 +143,7 @@ Fonctionnalité: Transmettre mes informations
     Et que j'arrive sur le formulaire depuis le portail de ma collectivité
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
-    Et que je clique sur "Transmettre les données à la collectivité"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
     Et que hubee peut recevoir un deuxième dossier
     Et que j'ai un compte sur FranceConnect avec pour date de naissance "2010-01-01"
     Quand je me rends sur la page d'accueil
@@ -151,7 +151,7 @@ Fonctionnalité: Transmettre mes informations
     Et que je sélectionne "(04) Majastres" pour "Nom de la collectivité"
     Et que je clique sur "Suivant"
     Et que je clique sur "S'identifier avec FranceConnect"
-    Et que je clique sur "Transmettre les données à la collectivité"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
     Alors la page contient "Vos informations ont bien été transmises à Majastres (04)"
     Et hubee a reçu un fichier contenant "2010-01-01"
     Et hubee n'a reçu aucun fichier contenant à la fois "2010-01-01" et "DOSSIER-MAJASTRES"
@@ -161,7 +161,7 @@ Fonctionnalité: Transmettre mes informations
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que hubee ne répond pas
     Et que je clique sur "S'identifier avec FranceConnect"
-    Et que je clique sur "Transmettre les données à la collectivité"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
     Et que la page contient "L'envoi de votre quotient familial à votre collectivité n'a pas fonctionné"
     Et que hubee peut recevoir un dossier
     Quand je me rends sur la page d'accueil
@@ -169,7 +169,7 @@ Fonctionnalité: Transmettre mes informations
     Et que je sélectionne "(04) Majastres" pour "Nom de la collectivité"
     Et que je clique sur "Suivant"
     Et que je clique sur "S'identifier avec FranceConnect"
-    Et que je clique sur "Transmettre les données à la collectivité"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
     Alors la page contient "Vos informations ont bien été transmises à Majastres (04)"
     Et hubee n'a reçu aucun fichier contenant "DOSSIER-MAJASTRES"
 
@@ -178,7 +178,7 @@ Fonctionnalité: Transmettre mes informations
     Quand je me rend sur la page de "Majastres"
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
-    Et que je clique sur "Transmettre les données à la collectivité"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
     Alors la page contient "Retourner sur le site de ma collectivité"
     Et hubee a reçu un fichier contenant "DOSSIER-MAJASTRES"
 
@@ -189,7 +189,7 @@ Fonctionnalité: Transmettre mes informations
     Quand je me rend sur la page de "Majastres"
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
-    Et que je clique sur "Transmettre les données à la collectivité"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
     Alors le lien "Retourner sur le site de ma collectivité" mène à "http://real_uri"
     Et hubee a reçu un fichier contenant "DOSSIER-MAJASTRES"
 
@@ -198,6 +198,6 @@ Fonctionnalité: Transmettre mes informations
     Quand j'arrive sur le formulaire depuis le portail de ma collectivité sans dossier ni lien de retour
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
-    Et que je clique sur "Transmettre les données à la collectivité"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
     Alors le lien "Retourner sur le site de ma collectivité" mène à "http://real_uri"
     Et hubee a reçu un fichier contenant "DOSSIER-MAJASTRES"
