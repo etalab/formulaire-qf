@@ -1,4 +1,7 @@
 fr:
+  date:
+    formats:
+      month_year: "%B\u00A0%Y"
   layout:
     entity: |
       Direction
@@ -59,6 +62,14 @@ fr:
       browser_title: CGU des usagers
     cgu_administrations:
       browser_title: CGU des administrations
+    statistics:
+      browser_title: Statistiques
+      collectivities_in_service:
+        one: collectivité en service
+        other: collectivités en service
+      quotients_sent:
+        one: quotient familial transmis
+        other: quotients familiaux transmis
 
   collectivities:
     index:
