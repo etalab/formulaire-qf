@@ -91,11 +91,7 @@ fr:
         text: Ce service n'est pas encore proposé dans cette commune. Si vous avez fait une faute de frappe, corrigez-la ou essayez avec le code postal.
         callout:
           title: Comment transmettre votre quotient familial ?
-          text_html: Demandez à l'organisme qui vous le réclame (mairie, CCAS, crèche…) comment le lui transmettre. Vous pouvez aussi télécharger votre attestation de quotient familial sur le site de la <a href="https://www.caf.fr/allocataires/caf-des-alpes-maritimes/offre-de-service/thematique-libre/telecharger-une-attestation" class="fr-link">CAF</a> ou de la <a href="https://monespaceprive.msa.fr" class="fr-link">MSA</a> et la lui remettre.
-    select:
-      not_found_error:
-        title: Collectivité non trouvée
-        text: La collectivité avec le siret %{siret} n'existe pas ou ne propose pas ce service.
+          text_html: Demandez à l'organisme qui vous le réclame (mairie, CCAS, crèche…) comment le lui transmettre. Vous pouvez aussi télécharger votre attestation de quotient familial sur le site de la <a href="https://www.caf.fr" class="fr-link">CAF</a> ou de la <a href="https://monespaceprive.msa.fr" class="fr-link">MSA</a> et la lui remettre.
     show:
       not_found_error:
         title: Collectivité non trouvée

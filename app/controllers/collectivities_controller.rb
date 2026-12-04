@@ -1,5 +1,5 @@
 class CollectivitiesController < ApplicationController
-  before_action :set_collectivity, only: %i[select show no_france_connect]
+  before_action :set_collectivity, only: %i[show no_france_connect]
   before_action :move_params_to_session, only: :show
 
   def index
@@ -24,10 +24,6 @@ class CollectivitiesController < ApplicationController
   def no_france_connect
   end
 
-  def select
-    redirect_to collectivity_path(@collectivity.siret)
-  end
-
   private
 
   def move_params_to_session
@@ -37,9 +33,7 @@ class CollectivitiesController < ApplicationController
   end
 
   def set_collectivity
-    # rubocop:disable Rails/StrongParametersExpect -- id may be absent here (the "select" action is reached from the form's submit with no collectivity chosen); params.expect would raise ParameterMissing instead of letting find_by! raise the rescued RecordNotFound
-    @collectivity = CollectivityDecorator.new(Collectivity.active.find_by!(siret: params[:id]))
-    # rubocop:enable Rails/StrongParametersExpect
+    @collectivity = CollectivityDecorator.new(Collectivity.active.find_by!(siret: params.expect(:id)))
   rescue ActiveRecord::RecordNotFound
     flash[:error] = {
       title: t(".not_found_error.title"),
