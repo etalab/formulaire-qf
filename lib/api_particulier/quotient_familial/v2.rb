@@ -1,6 +1,8 @@
 module ApiParticulier
   module QuotientFamilial
     class V2 < Base
+      PARENT_UNKNOWN_CODES = %w[10003 23003 35003 40003].freeze
+
       def initialize(access_token:, siret:)
         @access_token = access_token
         @siret = siret
@@ -29,6 +31,10 @@ module ApiParticulier
           code: error["code"],
         }
         Sentry.capture_message(error["title"], extra: extra)
+      end
+
+      def parent_unknown?(error)
+        PARENT_UNKNOWN_CODES.include?(error["code"])
       end
 
       def quotient_familial(payload)

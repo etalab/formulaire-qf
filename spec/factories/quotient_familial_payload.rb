@@ -126,5 +126,29 @@ FactoryBot.define do
       detail { "Le dossier allocataire n'a pas été trouvé auprès de la CNAF." }
       code { "23003" }
     end
+
+    trait :not_found_msa do
+      title { "Dossier allocataire absent MSA" }
+      detail { "Le dossier allocataire n'a pas été trouvé auprès de la MSA." }
+      code { "10003" }
+    end
+
+    trait :not_found_rncps do
+      title { "Dossier allocataire absent RNCPS" }
+      detail { "Le dossier allocataire n'a pas été trouvé auprès du RNCPS." }
+      code { "40003" }
+    end
+
+    trait :unsupported_api_version do
+      title { "Version d'API non prise en charge" }
+      detail { "La version v1 n'est pas supportée pour cet endpoint" }
+      code { "00402" }
+    end
+
+    trait :provider_unknown_error do
+      title { "Erreur inconnue du fournisseur de données" }
+      detail { "Une erreur inattendue est survenue lors de la collecte des données" }
+      code { "35999" }
+    end
   end
 end

@@ -43,9 +43,10 @@ module ApiParticulier
         end
 
         error = error_payload(payload)
-        track_error(error, response["X-Request-Id"]) unless response.is_a?(Net::HTTPSuccess)
+        return error if parent_unknown?(error)
 
-        error
+        track_error(error, response["X-Request-Id"])
+        error.merge("report_sent" => true)
       end
 
       def quotient_familial(payload)

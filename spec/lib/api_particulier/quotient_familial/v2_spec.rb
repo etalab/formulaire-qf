@@ -65,19 +65,71 @@ RSpec.describe ApiParticulier::QuotientFamilial::V2 do
       end
     end
 
-    context "when there is an error" do
+    shared_examples "an unknown parent" do |code|
+      it "returns the error without alerting Sentry, as an unknown parent is no failure" do
+        expect(Sentry).not_to receive(:capture_message)
+
+        expect(quotient_familial["code"]).to eq(code)
+      end
+    end
+
+    context "when the MSA does not know the parent" do
+      before do
+        stub_quotient_familial_v2_with_error(:not_found_msa, status: 404)
+      end
+
+      it_behaves_like "an unknown parent", "10003"
+    end
+
+    context "when the CNAF does not know the parent" do
+      before do
+        stub_quotient_familial_v2_with_error(:not_found_cnaf, status: 404)
+      end
+
+      it_behaves_like "an unknown parent", "23003"
+    end
+
+    context "when no eligible fund knows the parent" do
       before do
         stub_quotient_familial_v2_with_error(:not_found, status: 404)
       end
 
-      it "returns an error" do
-        expect(quotient_familial["code"]).to match("35003")
+      it_behaves_like "an unknown parent", "35003"
+    end
+
+    context "when the RNCPS does not know the parent" do
+      before do
+        stub_quotient_familial_v2_with_error(:not_found_rncps, status: 404)
+      end
+
+      it_behaves_like "an unknown parent", "40003"
+    end
+
+    context "when API Particulier answers 404 for another reason than an unknown parent" do
+      before do
+        stub_quotient_familial_v2_with_error(:unsupported_api_version, status: 404)
+      end
+
+      it "alerts Sentry, as only the unknown parent codes are no failure" do
+        expect(Sentry).to receive(:capture_message).with("Version d'API non prise en charge", anything)
+
+        quotient_familial
+      end
+    end
+
+    context "when the data provider fails" do
+      before do
+        stub_quotient_familial_v2_with_error(:provider_unknown_error, status: 502)
+      end
+
+      it "returns the error" do
+        expect(quotient_familial["code"]).to eq("35999")
       end
 
       it "sends sentry only the request id, siret and error code" do
         expect(Sentry).to receive(:capture_message).with(
           anything,
-          extra: {request_id: nil, siret: "a_valid_siret", code: "35003"}
+          extra: {request_id: nil, siret: "a_valid_siret", code: "35999"}
         )
 
         quotient_familial
