@@ -113,18 +113,11 @@ RSpec.describe HubEE::Api, type: :api do
       let(:folder_url) { "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1/folders/3fa85f64-5717-4562-b3fc-2c963f66afa6" }
 
       before do
-        stub_hubee_close_case
         stub_hubee_create_event
         stub_hubee_close_folder
       end
 
       shared_examples "a closed case" do
-        it "closes the case" do
-          close
-
-          expect(a_request(:patch, case_url).with(body: {"status" => "CLOSED"})).to have_been_made.once
-        end
-
         it "records the move to CLOSED on the case without notifying the collectivity" do
           close
 
@@ -144,6 +137,22 @@ RSpec.describe HubEE::Api, type: :api do
           close
 
           expect(a_request(:patch, folder_url).with(body: {"globalStatus" => "CLOSED"})).to have_been_made.once
+        end
+
+        context "when HubEE refuses the CLOSED event" do
+          before do
+            stub_request(:post, "#{case_url}/events").to_return(status: 502, body: "<html>Bad Gateway</html>")
+          end
+
+          it "fails, so the job retries the close of a case still open in HubEE" do
+            expect { close }.to raise_error(HubEE::Api::Error)
+          end
+
+          it "leaves the folder open for the retry" do
+            suppress(HubEE::Api::Error) { close }
+
+            expect(a_request(:patch, folder_url)).not_to have_been_made
+          end
         end
       end
 

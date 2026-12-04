@@ -16,8 +16,9 @@ class HubEE::Api
   end
 
   def close(case_id:, current_status:, folder_id:)
-    close_case(case_id:)
-    create_event(case_id:, current_status:, new_status: "CLOSED")
+    response = create_event(case_id:, current_status:, new_status: "CLOSED")
+    raise Error, "HubEE refused the CLOSED event with #{response.code}: the case stays open" unless response.success?
+
     close_folder(folder_id:) if folder_id.present?
   end
 
@@ -75,12 +76,6 @@ class HubEE::Api
   end
 
   private
-
-  def close_case(case_id:)
-    url = "#{Settings.hubee.base_url}/teledossiers/v1/cases/#{case_id}"
-
-    patch(url, body: {"status" => "CLOSED"})
-  end
 
   def close_folder(folder_id:)
     url = "#{Settings.hubee.base_url}/teledossiers/v1/folders/#{folder_id}"
