@@ -13,4 +13,9 @@ class HomeController < ApplicationController
 
   def accessibilite
   end
+
+  def statistics
+    @collectivities_count = Collectivity.real.active.count
+    @monthly_counts = Shipment.monthly_counts
+  end
 end
