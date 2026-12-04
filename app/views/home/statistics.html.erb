@@ -6,7 +6,7 @@
 <% end %>
 
 <div class="fr-col-12 fr-col-md-8">
-  <p class="fr-text--lead">Combien d’usagers ont transmis leur quotient familial à leur collectivité avec ce service, mois par mois, depuis son ouverture en <%= l(@monthly_counts.keys.last, format: :month_year) %>.</p>
+  <p class="fr-text--lead">Combien d’usagers ont transmis leur quotient familial à leur collectivité avec ce service, mois par mois, depuis son ouverture en <%= l(@monthly_counts.keys.last || month_in_progress, format: :month_year) %>.</p>
 </div>
 
 <h2 class="fr-mt-4w">En bref</h2>
@@ -21,49 +21,58 @@
       </div>
     </div>
   </div>
-  <div class="fr-col-12 fr-col-md-4">
-    <div class="fr-tile fr-tile--sm fr-tile--no-icon">
-      <div class="fr-tile__body">
-        <div class="fr-tile__content">
-          <h3 class="fr-tile__title"><span class="figure fr-display--xs"><%= number_with_delimiter(total) %></span> <%= t(".quotients_sent", count: total) %></h3>
-          <p class="fr-tile__detail">depuis l’ouverture, jusqu’au <%= long_date(month_in_progress.yesterday) %></p>
+  <% if @monthly_counts.any? %>
+    <div class="fr-col-12 fr-col-md-4">
+      <div class="fr-tile fr-tile--sm fr-tile--no-icon">
+        <div class="fr-tile__body">
+          <div class="fr-tile__content">
+            <h3 class="fr-tile__title"><span class="figure fr-display--xs"><%= number_with_delimiter(total) %></span> <%= t(".quotients_sent", count: total) %></h3>
+            <p class="fr-tile__detail">depuis l’ouverture, jusqu’au <%= long_date(month_in_progress.yesterday) %></p>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-  <div class="fr-col-12 fr-col-md-4">
-    <div class="fr-tile fr-tile--sm fr-tile--no-icon">
-      <div class="fr-tile__body">
-        <div class="fr-tile__content">
-          <h3 class="fr-tile__title"><span class="figure fr-display--xs"><%= number_with_delimiter(@monthly_counts.values.first) %></span> transmis en <%= l(@monthly_counts.keys.first, format: :month_year) %></h3>
-          <p class="fr-tile__detail">le dernier mois terminé</p>
+    <div class="fr-col-12 fr-col-md-4">
+      <div class="fr-tile fr-tile--sm fr-tile--no-icon">
+        <div class="fr-tile__body">
+          <div class="fr-tile__content">
+            <h3 class="fr-tile__title"><span class="figure fr-display--xs"><%= number_with_delimiter(@monthly_counts.values.first) %></span> transmis en <%= l(@monthly_counts.keys.first, format: :month_year) %></h3>
+            <p class="fr-tile__detail">le dernier mois terminé</p>
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  <% end %>
 </div>
 
 <h2 class="fr-mt-6w">Par mois</h2>
-<p>Un mois apparaît le 1er du mois suivant : <%= l(month_in_progress, format: :month_year) %> apparaîtra le <%= long_date(month_in_progress.next_month) %>.</p>
-<div class="fr-table fr-table--no-scroll fr-table--no-caption">
-  <div class="fr-table__wrapper">
-    <div class="fr-table__container">
-      <div class="fr-table__content">
-        <table>
-          <caption>Quotients familiaux transmis par mois</caption>
-          <thead>
-            <tr><th scope="col">Mois</th><th scope="col" class="fr-cell--right">Nombre</th></tr>
-          </thead>
-          <tbody>
-            <% @monthly_counts.each do |month, count| %>
-              <tr><th scope="row"><%= l(month, format: :month_year) %></th><td class="fr-cell--right"><%= number_with_delimiter(count) %></td></tr>
-            <% end %>
-          </tbody>
-          <tfoot>
-            <tr><th scope="row">Total</th><td class="fr-cell--right"><strong><%= number_with_delimiter(total) %></strong></td></tr>
-          </tfoot>
-        </table>
+<% if @monthly_counts.empty? %>
+  <div class="fr-alert fr-alert--info">
+    <h3 class="fr-alert__title">Premiers chiffres le <%= long_date(month_in_progress.next_month) %></h3>
+    <p>Un mois apparaît le 1er du mois suivant. <%= l(month_in_progress, format: :month_year).upcase_first %>, le premier mois du service, apparaîtra le <%= long_date(month_in_progress.next_month) %>.</p>
+  </div>
+<% else %>
+  <p>Un mois apparaît le 1er du mois suivant : <%= l(month_in_progress, format: :month_year) %> apparaîtra le <%= long_date(month_in_progress.next_month) %>.</p>
+  <div class="fr-table fr-table--no-scroll fr-table--no-caption">
+    <div class="fr-table__wrapper">
+      <div class="fr-table__container">
+        <div class="fr-table__content">
+          <table>
+            <caption>Quotients familiaux transmis par mois</caption>
+            <thead>
+              <tr><th scope="col">Mois</th><th scope="col" class="fr-cell--right">Nombre</th></tr>
+            </thead>
+            <tbody>
+              <% @monthly_counts.each do |month, count| %>
+                <tr><th scope="row"><%= l(month, format: :month_year) %></th><td class="fr-cell--right"><%= number_with_delimiter(count) %></td></tr>
+              <% end %>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row">Total</th><td class="fr-cell--right"><strong><%= number_with_delimiter(total) %></strong></td></tr>
+            </tfoot>
+          </table>
+        </div>
       </div>
     </div>
   </div>
-</div>
+<% end %>

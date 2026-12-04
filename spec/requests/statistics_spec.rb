@@ -93,4 +93,19 @@ RSpec.describe "Statistics", type: :request do
     expect(page.first(".fr-tile__detail").text).to eq("au 1er\u00A0décembre\u00A02026")
     expect(page.find("tbody th").text).to eq("novembre\u00A02026")
   end
+
+  context "when no month is finished yet" do
+    before do
+      create(:shipment, collectivity: collectivity, created_at: Time.zone.local(2026, 12, 1, 0, 30))
+
+      get "/stats"
+    end
+
+    it "shows the collectivités and the day the first figures come, without a table" do
+      expect(page).to have_text("en service au 4 décembre 2026", normalize_ws: true)
+      expect(page).to have_css(".fr-alert", text: "Premiers chiffres le 1er janvier 2027", normalize_ws: true)
+      expect(page).to have_text("Décembre 2026, le premier mois du service, apparaîtra le 1er janvier 2027.", normalize_ws: true)
+      expect(page).to have_no_css("table")
+    end
+  end
 end
