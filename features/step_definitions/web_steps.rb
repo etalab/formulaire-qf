@@ -49,16 +49,13 @@ Quand("je remplis {string} avec {string}") do |label, value|
   fill_in label, with: value
 end
 
-Quand("je sélectionne {string} pour {string}") do |option, name|
-  select option, from: name
+Quand("je cherche {string}") do |query|
+  fill_in "Nom ou code postal de votre commune", with: query
+  click_button "Rechercher"
 end
 
-Alors("l'option {string} existe pour {string}") do |option, name|
-  expect(page).to have_select(name, with_options: [option])
-end
-
-Alors("l'option {string} n'existe pas pour {string}") do |option, name|
-  expect(page).not_to have_select(name, with_options: [option])
+Alors("le titre de l'onglet contient {string}") do |title|
+  expect(page).to have_title(title, exact: false)
 end
 
 # rubocop:disable Lint/Debugger
