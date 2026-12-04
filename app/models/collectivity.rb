@@ -7,6 +7,7 @@ class Collectivity < ApplicationRecord
   validates :siret, siret: true, unless: -> { test_siret? }
 
   has_many :shipments, dependent: :destroy
+  has_many :served_communes, dependent: :delete_all
 
   def test_siret?
     TEST_SIRETS.include?(siret)

@@ -68,6 +68,7 @@ RSpec.configure do |config|
   config.include ProviderStubs::HubEE
   config.include ProviderStubs::ApiParticulier
   config.include ProviderStubs::INSEE
+  config.include ProviderStubs::GeoApi
 end
 Shoulda::Matchers.configure do |config|
   config.integrate do |with|
