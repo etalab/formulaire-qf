@@ -7,8 +7,8 @@ Fonctionnalité: Transmettre mes informations
     Et que hubee peut recevoir un dossier
     Et que je me rends sur la page d'accueil
     Et que je clique sur le premier "Débuter la démarche"
-    Et que je sélectionne "(04) Majastres" pour "Nom de la collectivité"
-    Et que je clique sur "Suivant"
+    Et que je cherche "Majastres"
+    Et que je clique sur "Majastres"
 
   Scénario: Mes données FranceConnect sont correctement affichées
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
@@ -131,8 +131,8 @@ Fonctionnalité: Transmettre mes informations
     Et que je clique sur "S'identifier avec FranceConnect"
     Quand je me rends sur la page d'accueil
     Et que je clique sur le premier "Débuter la démarche"
-    Et que je sélectionne "(13) Verifville" pour "Nom de la collectivité"
-    Et que je clique sur "Suivant"
+    Et que je cherche "Verifville"
+    Et que je clique sur "Verifville"
     Et que je clique sur "S'identifier avec FranceConnect"
     Et que je clique sur "Transmettre mes données à Verifville (13)"
     Alors la page contient "Vos informations ont bien été transmises à Verifville (13)"
@@ -148,8 +148,8 @@ Fonctionnalité: Transmettre mes informations
     Et que j'ai un compte sur FranceConnect avec pour date de naissance "2010-01-01"
     Quand je me rends sur la page d'accueil
     Et que je clique sur le premier "Débuter la démarche"
-    Et que je sélectionne "(04) Majastres" pour "Nom de la collectivité"
-    Et que je clique sur "Suivant"
+    Et que je cherche "Majastres"
+    Et que je clique sur "Majastres"
     Et que je clique sur "S'identifier avec FranceConnect"
     Et que je clique sur "Transmettre mes données à Majastres (04)"
     Alors la page contient "Vos informations ont bien été transmises à Majastres (04)"
@@ -166,8 +166,8 @@ Fonctionnalité: Transmettre mes informations
     Et que hubee peut recevoir un dossier
     Quand je me rends sur la page d'accueil
     Et que je clique sur le premier "Débuter la démarche"
-    Et que je sélectionne "(04) Majastres" pour "Nom de la collectivité"
-    Et que je clique sur "Suivant"
+    Et que je cherche "Majastres"
+    Et que je clique sur "Majastres"
     Et que je clique sur "S'identifier avec FranceConnect"
     Et que je clique sur "Transmettre mes données à Majastres (04)"
     Alors la page contient "Vos informations ont bien été transmises à Majastres (04)"

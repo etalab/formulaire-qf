@@ -7,8 +7,8 @@ Fonctionnalité: France connexion
     Et que j'ai un quotient familial CAF sans enfants via France Connect
     Et que je me rends sur la page d'accueil
     Et que je clique sur le premier "Débuter la démarche"
-    Et que je sélectionne "(04) Majastres" pour "Nom de la collectivité"
-    Et que je clique sur "Suivant"
+    Et que je cherche "Majastres"
+    Et que je clique sur "Majastres"
 
   Scénario: Je me france connecte
     Quand je clique sur "S'identifier avec FranceConnect"
@@ -42,6 +42,6 @@ Fonctionnalité: France connexion
     Et que la page contient "L'allocataire n'est pas référencé auprès des caisses éligibles."
     Et que je me rends sur la page d'accueil
     Et que je clique sur le premier "Débuter la démarche"
-    Et que je sélectionne "(04) Majastres" pour "Nom de la collectivité"
-    Et que je clique sur "Suivant"
+    Et que je cherche "Majastres"
+    Et que je clique sur "Majastres"
     Alors la page ne contient pas "Quotient familial de février 2024 : 2550"

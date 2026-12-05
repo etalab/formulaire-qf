@@ -1,6 +1,31 @@
+def create_collectivity_serving(communes, **attributes)
+  collectivity = Collectivity.find_by(siret: attributes[:siret]) || FactoryBot.create(:collectivity, **attributes)
+  communes.each do |name, code_cog, postal_code|
+    collectivity.served_communes.exists?(code_cog:) ||
+      FactoryBot.create(:served_commune, collectivity:, name:, code_cog:, postal_codes: [postal_code])
+  end
+  collectivity
+end
+
 Soit("l'existence de la collectivité de Majastres") do
-  Collectivity.find_by(siret: "21040107100019") ||
-    FactoryBot.create(:collectivity, name: "Majastres", siret: "21040107100019", code_cog: "04107", status: :active, departement: "04")
+  create_collectivity_serving([["Majastres", "04107", "04270"]], name: "Majastres", siret: "21040107100019", code_cog: "04107", status: :active, departement: "04")
+end
+
+Soit("l'existence de la collectivité de Saint-Paul-sur-Ubaye") do
+  create_collectivity_serving([["Saint-Paul-sur-Ubaye", "04193", "04530"]], name: "COMMUNE DE SAINT PAUL SUR UBAYE", siret: "21040193000016", code_cog: "04193", status: :active, departement: "04")
+end
+
+Soit("l'existence de la commune de Bohars et de Brest Métropole") do
+  create_collectivity_serving([["Bohars", "29011", "29820"]], name: "COMMUNE DE BOHARS", siret: "21290011200013", code_cog: "29011", status: :active, departement: "29")
+  create_collectivity_serving([["Brest", "29019", "29200"], ["Bohars", "29011", "29820"], ["Guipavas", "29075", "29490"]], name: "BREST METROPOLE", siret: "24290031400012", code_cog: "29019", status: :active, departement: "29")
+end
+
+Soit("l'existence de la CA du Libournais, qui sert Libourne et Pomerol") do
+  create_collectivity_serving([["Libourne", "33243", "33500"], ["Pomerol", "33328", "33500"]], name: "CA DU LIBOURNAIS", siret: "20007009200016", code_cog: "33243", status: :active, departement: "33")
+end
+
+Soit("l'existence du syndicat scolaire de Bocquegney, sans commune connue") do
+  create_collectivity_serving([], name: "SYNDICAT SCOLAIRE DE BOCQUEGNEY-GORHEY-HENNECOURT", siret: "25880123400018", code_cog: "88063", status: :active, departement: "88")
 end
 
 Soit("l'existence de la collectivité de Barcelonnette") do
@@ -14,8 +39,7 @@ Soit("l'existence de la collectivité de Verifville") do
 end
 
 Soit("l'existence de la collectivité inactive de Sainville") do
-  Collectivity.find_by(siret: "21280363900013") ||
-    FactoryBot.create(:collectivity, name: "Sainville", siret: "21280363900013", code_cog: "28363", status: :inactive, departement: "28")
+  create_collectivity_serving([["Sainville", "28363", "28700"]], name: "Sainville", siret: "21280363900013", code_cog: "28363", status: :inactive, departement: "28")
 end
 
 Quand("je me rend sur la page de {string}") do |name|

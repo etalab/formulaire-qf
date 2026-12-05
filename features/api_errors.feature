@@ -6,8 +6,8 @@ Fonctionnalité: Gestion des erreurs API
     Et que hubee peut recevoir un dossier
     Et que je me rends sur la page d'accueil
     Et que je clique sur le premier "Débuter la démarche"
-    Et que je sélectionne "Majastres" pour "Nom de la collectivité"
-    Et que je clique sur "Suivant"
+    Et que je cherche "Majastres"
+    Et que je clique sur "Majastres"
 
   Scénario: L'envoi de mes données à hubee a échoué
     Sachant que j'ai un compte sur FranceConnect

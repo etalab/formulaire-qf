@@ -9,6 +9,21 @@ class Collectivity < ApplicationRecord
   validates :siret, siret: true, unless: -> { test_siret? }
 
   has_many :shipments, dependent: :destroy
+  has_many :served_communes, dependent: :delete_all
+
+  scope :search, ->(query) {
+    normalized = ServedCommune.normalize(query)
+    named_ids = pluck(:id, :name).filter_map { |id, name| id if ServedCommune.normalize(name).include?(normalized) }
+
+    left_joins(:served_communes)
+      .where(
+        "served_communes.search_name LIKE :prefix OR :code = ANY(served_communes.postal_codes) " \
+        "OR (collectivities.id IN (:named_ids) AND (served_communes.id IS NULL OR served_communes.code_cog = collectivities.code_cog))",
+        prefix: "#{sanitize_sql_like(normalized)}%", code: query.to_s.strip, named_ids:
+      )
+      .select("collectivities.*, served_communes.name AS commune_name, served_communes.postal_codes AS commune_postal_codes")
+      .order("commune_name", "collectivities.name")
+  }
 
   def test_siret?
     TEST_SIRETS.include?(siret)
