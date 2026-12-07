@@ -18,7 +18,7 @@ Fonctionnalité: Gestion des erreurs API
     Alors la page contient "L'envoi de votre quotient familial à votre collectivité n'a pas fonctionné"
     Et la page contient "Une erreur est survenue"
     Et la page contient "Votre attestation MSA sur le site de la MSA"
-    Et la page contient "Votre attestation CAF sur le site de la CAF"
+    Et la page contient "Votre attestation CAF sur le guide de la CAF (PDF, 309 Ko)"
     Et la page contient "Un rapport d'erreur a été transmis"
 
   Scénario: HubEE ne répond pas
@@ -35,7 +35,7 @@ Fonctionnalité: Gestion des erreurs API
     Quand je clique sur "S'identifier avec FranceConnect"
     Alors la page contient "Une erreur est survenue"
     Et la page contient "L'allocataire n'est pas référencé auprès des caisses éligibles."
-    Et la page contient "Votre attestation CAF sur le site de la CAF."
+    Et la page contient "Votre attestation CAF sur le guide de la CAF (PDF, 309 Ko)."
     Et la page contient "Votre attestation MSA sur le site de la MSA."
     Et la page ne contient pas "Un rapport d'erreur a été transmis"
 
@@ -55,7 +55,7 @@ Fonctionnalité: Gestion des erreurs API
     Alors la page contient "Une erreur est survenue"
     Et la page contient "La récupération de votre quotient familial via FranceConnect n'a pas fonctionné"
     Et la page contient "Le dossier allocataire n'a pas été trouvé auprès de la CNAF."
-    Et la page contient "Votre attestation CAF sur le site de la CAF."
+    Et la page contient "Votre attestation CAF sur le guide de la CAF (PDF, 309 Ko)."
     Et la page contient "Votre attestation MSA sur le site de la MSA."
     Et la page ne contient pas "Un rapport d'erreur a été transmis"
 
