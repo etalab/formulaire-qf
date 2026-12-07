@@ -108,6 +108,13 @@ Fonctionnalité: Transmettre mes informations
     Alors la page contient "Je relis et transmets mes données à Majastres (04)"
     Et le navigateur ne garde pas la page en cache
 
+  Scénario: Le bouton Retour de la relecture ramène à la page de ma collectivité
+    Et que j'ai un quotient familial MSA avec des enfants via France Connect
+    Et que je clique sur "S'identifier avec FranceConnect"
+    Quand je clique sur "Retour"
+    Alors la page contient "Je m'identifie via FranceConnect"
+    Et la page contient "Transmission du quotient familial et des données d'identité à Majastres (04)"
+
   Scénario: Je peux retourner sur le site de ma collectivité
     Et que j'arrive sur le formulaire depuis le portail de ma collectivité
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
