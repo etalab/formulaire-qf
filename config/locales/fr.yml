@@ -127,7 +127,7 @@ fr:
         msa: Votre attestation MSA sur <a href="https://monespaceprive.msa.fr" class="fr-link">le site de la MSA</a>.
       transmission_text: <strong>Et la transmettre directement à votre collectivité :</strong>
       transmission_options:
-        - Par mail
+        - "Par mail, à l'adresse de contact de votre collectivité (sur son site)"
         - Au guichet de votre mairie
       callout:
         title: Aidez nous à améliorer ce service
