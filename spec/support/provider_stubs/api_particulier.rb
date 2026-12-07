@@ -19,6 +19,11 @@ module ProviderStubs::ApiParticulier
     stub_qf_v2(payload, status)
   end
 
+  def stub_quotient_familial_v2_gateway_error
+    stub_request(:get, Addressable::Template.new(QF_V2_URL))
+      .to_return(status: 502, body: "<html><body>502 Bad Gateway</body></html>")
+  end
+
   def stub_quotient_familial_v2_timeout
     stub_request(:get, Addressable::Template.new(QF_V2_URL)).to_timeout
   end

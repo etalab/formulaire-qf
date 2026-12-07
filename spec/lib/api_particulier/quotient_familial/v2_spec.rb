@@ -157,5 +157,24 @@ RSpec.describe ApiParticulier::QuotientFamilial::V2 do
         quotient_familial
       end
     end
+
+    context "when a gateway in front of API Particulier answers an HTML page" do
+      before do
+        stub_quotient_familial_v2_gateway_error
+      end
+
+      it "returns an unavailable error, so the parent sees the alternatives" do
+        expect(quotient_familial).to include(
+          "detail" => "Le service qui détient votre quotient familial ne répond pas pour le moment.",
+          "report_sent" => true
+        )
+      end
+
+      it "alerts Sentry" do
+        expect(Sentry).to receive(:capture_message).with("API Particulier unreachable: JSON::ParserError", anything)
+
+        quotient_familial
+      end
+    end
   end
 end

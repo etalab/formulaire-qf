@@ -38,7 +38,7 @@ module ApiParticulier
         begin
           response = https.request(request)
           payload = JSON.parse(response.body || "{}")
-        rescue Timeout::Error, SocketError, SystemCallError, IOError, OpenSSL::SSL::SSLError, Net::HTTPBadResponse => e
+        rescue Timeout::Error, SocketError, SystemCallError, IOError, OpenSSL::SSL::SSLError, Net::HTTPBadResponse, JSON::ParserError => e
           return unavailable_error(e)
         end
 
