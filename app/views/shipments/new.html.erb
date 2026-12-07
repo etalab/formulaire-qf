@@ -50,7 +50,7 @@
 
   <div class="fr-grid-row fr-my-3w">
     <div class="fr-col">
-      <%= link_to t('shared.previous_button'), collectivities_path, class: "fr-btn fr-btn--secondary fr-btn--icon-left fr-fi-arrow-left-line fr-mb-1w" %>
+      <%= link_to t('shared.previous_button'), collectivity_path(@collectivity.siret), class: "fr-btn fr-btn--secondary fr-btn--icon-left fr-fi-arrow-left-line fr-mb-1w" %>
     </div>
 
     <%= form_tag(collectivity_shipments_path(params[:collectivity_id]), method: 'post', data: {turbo: false, controller: "submit-once", action: "submit->submit-once#disable", submit_once_message_value: t('.sending_button')}) do %>
