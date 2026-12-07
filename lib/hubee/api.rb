@@ -154,6 +154,10 @@ class HubEE::Api
   def request(net_class:, uri:, body: nil)
     https = Net::HTTP.new(uri.host, uri.port)
     https.use_ssl = true
+    https.open_timeout = 3
+    https.read_timeout = 10
+    https.write_timeout = 10
+    https.max_retries = 0
 
     request = net_class.new(uri)
 
