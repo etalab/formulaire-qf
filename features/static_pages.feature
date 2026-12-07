@@ -9,11 +9,11 @@ Fonctionnalité: Consulter les pages statiques
     Alors la page contient "Aide et Foire aux questions du formulaire national de transmission du quotient familial"
 
   Scénario: Je me rends sur les CGU usagers
-    Et que je clique sur "Conditions Générales d'utilisations - Usagers"
+    Et que je clique sur "Conditions Générales d'Utilisation - Usagers"
     Alors la page contient "Conditions Générales d'Utilisation du formulaire national de transmission du quotient familial (QF) - à destination des usagers"
 
   Scénario: Je me rends sur les CGU administrations
-    Et que je clique sur "Conditions Générales d'utilisations - Administrations"
+    Et que je clique sur "Conditions Générales d'Utilisation - Administrations"
     Alors la page contient "Conditions Générales d'Utilisation du formulaire national de transmission du quotient familial (QF) - à destination des administrations"
 
   Scénario: Je me rends sur les statistiques
