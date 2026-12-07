@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_144029) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -145,6 +145,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_144029) do
     t.index ["scheduled_at"], name: "index_good_jobs_on_scheduled_at", where: "(finished_at IS NULL)"
   end
 
+  create_table "monthly_shipment_counts", force: :cascade do |t|
+    t.bigint "collectivity_id", null: false
+    t.date "month", null: false
+    t.string "hubee_status", null: false
+    t.integer "total", null: false
+    t.index ["collectivity_id", "month", "hubee_status"], name: "idx_on_collectivity_id_month_hubee_status_ac942c47c3", unique: true
+  end
+
   create_table "served_communes", force: :cascade do |t|
     t.bigint "collectivity_id", null: false
     t.string "code_cog", null: false
@@ -181,6 +189,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_144029) do
     t.index ["session_key"], name: "index_shipments_on_session_key", unique: true
   end
 
+  add_foreign_key "monthly_shipment_counts", "collectivities"
   add_foreign_key "served_communes", "collectivities"
   add_foreign_key "shipments", "collectivities"
 end

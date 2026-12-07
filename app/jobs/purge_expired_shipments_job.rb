@@ -3,5 +3,6 @@ class PurgeExpiredShipmentsJob < ApplicationJob
 
   def perform
     Shipment.forget_hubee_ids
+    Shipment.archive_expired
   end
 end

@@ -5,19 +5,30 @@ class Shipment < ApplicationRecord
 
   belongs_to :collectivity
 
+  PARIS_MONTH = Arel.sql("DATE_TRUNC('month', shipments.created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Paris')::date")
+
   def self.monthly_counts
-    month = Arel.sql("DATE_TRUNC('month', shipments.created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Paris')::date")
-    joins(:collectivity).merge(Collectivity.real)
+    finished_months = joins(:collectivity).merge(Collectivity.real)
       .where(created_at: ...Time.current.beginning_of_month)
-      .group(month)
-      .order(month.desc)
+      .group(PARIS_MONTH)
       .count
+
+    finished_months.merge(MonthlyShipmentCount.by_month) { |_month, live, archived| live + archived }.sort.reverse.to_h
   end
 
   def self.forget_hubee_ids
     where.not(hubee_case_id: nil).or(where.not(hubee_folder_id: nil))
       .where(created_at: ...30.days.ago)
       .update_all(hubee_case_id: nil, hubee_folder_id: nil) # rubocop:disable Rails/SkipsModelValidations
+  end
+
+  def self.archive_expired
+    expired = where(created_at: ...90.days.ago)
+
+    transaction do
+      MonthlyShipmentCount.add(expired)
+      expired.delete_all
+    end
   end
 
   def closed?
