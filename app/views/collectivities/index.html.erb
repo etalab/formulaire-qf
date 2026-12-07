@@ -3,38 +3,70 @@
 <% end %>
 
 <% content_for :banner_right do %>
-  <%= render partial: "shared/banner_duration_and_link", locals: { duration: 3 } %>
+  <%= render partial: "shared/banner_duration_and_link", locals: { duration: (3 unless @results&.empty?) } %>
 <% end %>
 
-<%= simple_format t('.title'), { }, wrapper_tag: 'h2' %>
+<%= simple_format t('.title'), { class: ("fr-h4 fr-mb-2w" if @results) }, wrapper_tag: 'h2' %>
 
-<%= form_with url: select_collectivities_path, method: :get, class: "fr-col-md-8" do |form| %>
-  <div class="fr-select-group">
-    
-    <%= form.label :id, class: "fr-label" do %>
+<%= form_with url: collectivities_path, method: :get, role: "search", class: "fr-col-md-8" do |form| %>
+  <div class="fr-input-group">
+    <%= form.label :q, class: "fr-label" do %>
       <%= t('.form.label') %>
-
-      <span class="fr-hint-text">
-        <%= t('.form.hint') %>
-      </span>
+      <span class="fr-hint-text"><%= t('.form.hint') %></span>
     <% end %>
 
-    <%= form.select :id, options_from_collection_for_select(@collectivities, :siret, :select_name), { prompt: t('.form.prompt') }, { class: "fr-select", required: true } %>
+    <div class="fr-input-wrap fr-input-wrap--addon">
+      <%= form.search_field :q, value: @query, class: "fr-input", required: true %>
+      <%= form.button t('.form.button'), type: "submit", name: nil, class: "fr-btn" %>
+    </div>
+  </div>
+<% end %>
 
-    <div class="fr-notice fr-notice--info fr-mt-2w">
-      <div class="fr-container">
-        <div class="fr-notice__body">
-          <p class="fr-notice__title">
-            <%= t('.form.notice.text')%>
-          </p>
-        </div>
+<% if @results.nil? %>
+  <div class="fr-col-md-8 fr-notice fr-notice--info fr-mt-2w">
+    <div class="fr-container">
+      <div class="fr-notice__body">
+        <p class="fr-notice__title"><%= t('.form.notice') %></p>
       </div>
     </div>
   </div>
+<% else %>
+  <div class="fr-col-md-8 fr-mt-5w">
+    <h2 id="resultats"><%= t('.results', count: @results.size, query: @query) %></h2>
 
-  <div class="fr-grid-row fr-grid-row--right">
-    <%= button_tag type: "submit", class: "fr-btn fr-btn--lg fr-btn--icon-right fr-fi-arrow-right-line" do %>
-      <%= t('shared.next_button') %>
+    <% if @results.empty? %>
+      <p><%= t('.none.text') %></p>
+
+      <div class="fr-callout">
+        <h3 class="fr-callout__title"><%= t('.none.callout.title') %></h3>
+        <p class="fr-callout__text"><%= t('.none.callout.text_html') %></p>
+      </div>
+    <% else %>
+      <% if @results.uniq(&:id).size > 1 %>
+        <p class="fr-mb-1w"><%= t('.many.text', query: @query) %></p>
+        <p class="fr-text--sm fr-mb-3w"><%= t('.many.hint') %></p>
+      <% end %>
+
+      <ul class="fr-raw-list">
+        <% @results.each do |result| %>
+          <li class="fr-mb-2w">
+            <div class="fr-tile fr-tile--horizontal fr-enlarge-link">
+              <div class="fr-tile__body">
+                <div class="fr-tile__content">
+                  <h3 class="fr-tile__title"><%= link_to result.name, collectivity_path(result.siret) %></h3>
+                  <% if result.commune_name %>
+                    <p class="fr-tile__detail">
+                      <%= result.commune_name %> (<%= result.commune_postal_codes.include?(@query) ? @query : result.commune_postal_codes.first %>)
+                      <span aria-hidden="true">→</span><span class="fr-sr-only"><%= t('.transmitted_to') %></span>
+                      <%= result.name %>
+                    </p>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
     <% end %>
   </div>
 <% end %>

@@ -10,5 +10,5 @@ Fonctionnalité: Consulter la page d'accueil
   Scénario: Je me rends sur la page de collectivités
     Etant donné l'existence de la collectivité de Majastres
     Quand je clique sur le premier "Débuter la démarche"
-    Alors la page contient "Je choisis la collectivité"
-    Alors la page contient "(04) Majastres"
+    Alors la page contient "Je trouve la collectivité"
+    Et la page contient "Nom ou code postal de votre commune"

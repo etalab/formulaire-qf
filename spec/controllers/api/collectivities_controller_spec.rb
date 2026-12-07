@@ -86,6 +86,18 @@ describe Api::CollectivitiesController, type: :controller do
       expect { subject }.to change { Collectivity.count }.by 1
     end
 
+    context "with a communauté" do
+      let(:collectivity_payload) { build(:collectivity, name: "BREST METROPOLE", siret: "24290031400012", code_cog: "29019", departement: "29").attributes }
+
+      before { stub_geo_api_communes }
+
+      it "makes it found by its member communes at once, without waiting for the nightly sync" do
+        perform_enqueued_jobs { subject }
+
+        expect(Collectivity.find_by!(siret: "24290031400012").served_communes.order(:code_cog).pluck(:name)).to eq(["Bohars", "Guipavas"])
+      end
+    end
+
     context "when the collectivity already exists" do
       before do
         Collectivity.create(**collectivity_payload)

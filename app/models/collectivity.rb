@@ -8,7 +8,24 @@ class Collectivity < ApplicationRecord
   validates :siret, uniqueness: true
   validates :siret, siret: true, unless: -> { test_siret? }
 
+  after_save_commit -> { SyncServedCommunesJob.perform_later(self) }, if: :saved_change_to_code_cog?
+
   has_many :shipments, dependent: :destroy
+  has_many :served_communes, dependent: :delete_all
+
+  scope :search, ->(query) {
+    normalized = ServedCommune.normalize(query)
+    named_ids = pluck(:id, :name).filter_map { |id, name| id if " #{ServedCommune.normalize(name)}".include?(" #{normalized}") }
+
+    left_joins(:served_communes)
+      .where(
+        "' ' || served_communes.search_name LIKE :word_prefix OR :code = ANY(served_communes.postal_codes) " \
+        "OR (collectivities.id IN (:named_ids) AND (served_communes.id IS NULL OR served_communes.code_cog = collectivities.code_cog))",
+        word_prefix: "% #{sanitize_sql_like(normalized)}%", code: normalized.delete(" "), named_ids:
+      )
+      .select("collectivities.*, served_communes.name AS commune_name, served_communes.postal_codes AS commune_postal_codes")
+      .order("commune_name", "collectivities.name")
+  }
 
   def test_siret?
     TEST_SIRETS.include?(siret)
