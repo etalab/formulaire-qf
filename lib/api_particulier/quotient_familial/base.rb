@@ -29,7 +29,9 @@ module ApiParticulier
 
         https = Net::HTTP.new(base_url.host, base_url.port)
         https.use_ssl = true
+        https.open_timeout = 3
         https.read_timeout = 20
+        https.max_retries = 0
 
         request = Net::HTTP::Get.new(base_url)
         request["Content-Type"] = "application/json"
