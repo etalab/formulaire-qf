@@ -15,7 +15,6 @@ class CollectivitiesController < ApplicationController
     qrcode = RQRCode::QRCode.new(@qr_code_url)
 
     @qr_code = Base64.strict_encode64(qrcode.as_png(
-      border_modules: 0,
       fill: :white,
       size: 480
     ).to_s)
