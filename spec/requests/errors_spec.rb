@@ -146,7 +146,7 @@ RSpec.describe "Error pages", type: :request do
         credentials: {token: "token", id_token: "id_token"},
         extra: {raw_info: build(:france_connect_payload)}
       )
-      stub_request(:get, %r{particulier.api.gouv.fr/v3/dss/quotient_familial}).to_timeout
+      stub_request(:get, %r{particulier.api.gouv.fr/v3/dss/quotient_familial}).to_raise(RuntimeError)
     end
 
     after do

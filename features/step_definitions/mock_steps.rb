@@ -49,6 +49,10 @@ Sachantque("le fournisseur de mon quotient familial est en panne") do
   stub_quotient_familial_v2_with_error(:provider_unknown_error, status: 502)
 end
 
+Sachantque("API Particulier ne répond pas") do
+  stub_quotient_familial_v2_timeout
+end
+
 Sachantque("hubee peut recevoir un dossier") do
   stub_hubee_token
   stub_hubee_create_folder(names: "TESTMAN_Johnny_Paul_René")

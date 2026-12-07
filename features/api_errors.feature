@@ -65,3 +65,13 @@ Fonctionnalité: Gestion des erreurs API
     Quand je clique sur "S'identifier avec FranceConnect"
     Alors la page contient "Une erreur inattendue est survenue lors de la collecte des données"
     Et la page contient "Un rapport d'erreur a été transmis"
+
+  Scénario: API Particulier ne répond pas
+    Sachant que j'ai un compte sur FranceConnect
+    Et que API Particulier ne répond pas
+    Quand je clique sur "S'identifier avec FranceConnect"
+    Alors la page contient "La récupération de votre quotient familial via FranceConnect n'a pas fonctionné"
+    Et la page contient "Le service qui détient votre quotient familial ne répond pas pour le moment."
+    Et la page contient "Votre attestation CAF sur le site de la CAF."
+    Et la page contient "Votre attestation MSA sur le site de la MSA."
+    Et la page contient "Un rapport d'erreur a été transmis"

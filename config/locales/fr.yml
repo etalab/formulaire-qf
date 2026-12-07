@@ -175,6 +175,7 @@ fr:
       text: |
         Nous sommes désolés, votre identité FranceConnect ne nous a pas permis de récupérer votre quotient familial auprès de l'administration détentrice de vos données.
         <strong>Raison: %{message}</strong>
+      unavailable: Le service qui détient votre quotient familial ne répond pas pour le moment.
     hubee_error:
       title: L'envoi de votre quotient familial à votre collectivité n'a pas fonctionné
       text: |

@@ -29,14 +29,20 @@ module ApiParticulier
 
         https = Net::HTTP.new(base_url.host, base_url.port)
         https.use_ssl = true
+        https.open_timeout = 3
         https.read_timeout = 20
+        https.max_retries = 0
 
         request = Net::HTTP::Get.new(base_url)
         request["Content-Type"] = "application/json"
         add_authentication_headers(request)
 
-        response = https.request(request)
-        payload = JSON.parse(response.body || "{}")
+        begin
+          response = https.request(request)
+          payload = JSON.parse(response.body || "{}")
+        rescue Timeout::Error, SocketError, SystemCallError, IOError, OpenSSL::SSL::SSLError, Net::HTTPBadResponse, JSON::ParserError => e
+          return unavailable_error(e)
+        end
 
         if response.is_a?(Net::HTTPSuccess)
           return quotient_familial(payload)
@@ -47,6 +53,11 @@ module ApiParticulier
 
         track_error(error, response["X-Request-Id"])
         error.merge("report_sent" => true)
+      end
+
+      def unavailable_error(exception)
+        track_error({"title" => "API Particulier unreachable: #{exception.class}"}, nil)
+        {"detail" => I18n.t("shipments.qf_v2_error.unavailable"), "version" => version, "report_sent" => true}
       end
 
       def quotient_familial(payload)

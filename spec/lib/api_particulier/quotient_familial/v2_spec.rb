@@ -117,6 +117,28 @@ RSpec.describe ApiParticulier::QuotientFamilial::V2 do
       end
     end
 
+    {
+      "API Particulier does not answer in time" => Net::ReadTimeout,
+      "API Particulier refuses the connection" => Errno::ECONNREFUSED,
+      "the API Particulier host cannot be resolved" => SocketError,
+      "API Particulier closes the connection" => EOFError,
+      "the TLS handshake with API Particulier fails" => OpenSSL::SSL::SSLError,
+      "API Particulier answers a garbled response" => Net::HTTPBadResponse,
+    }.each do |failure, error|
+      context "when #{failure}" do
+        before do
+          stub_quotient_familial_v2_unreachable(error)
+        end
+
+        it "returns an unavailable error, so the parent sees the alternatives" do
+          expect(quotient_familial).to include(
+            "detail" => "Le service qui détient votre quotient familial ne répond pas pour le moment.",
+            "report_sent" => true
+          )
+        end
+      end
+    end
+
     context "when the data provider fails" do
       before do
         stub_quotient_familial_v2_with_error(:provider_unknown_error, status: 502)
@@ -131,6 +153,25 @@ RSpec.describe ApiParticulier::QuotientFamilial::V2 do
           anything,
           extra: {request_id: nil, siret: "a_valid_siret", code: "35999"}
         )
+
+        quotient_familial
+      end
+    end
+
+    context "when a gateway in front of API Particulier answers an HTML page" do
+      before do
+        stub_quotient_familial_v2_gateway_error
+      end
+
+      it "returns an unavailable error, so the parent sees the alternatives" do
+        expect(quotient_familial).to include(
+          "detail" => "Le service qui détient votre quotient familial ne répond pas pour le moment.",
+          "report_sent" => true
+        )
+      end
+
+      it "alerts Sentry" do
+        expect(Sentry).to receive(:capture_message).with("API Particulier unreachable: JSON::ParserError", anything)
 
         quotient_familial
       end
