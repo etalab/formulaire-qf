@@ -14,6 +14,12 @@ class Shipment < ApplicationRecord
       .count
   end
 
+  def self.forget_hubee_ids
+    where.not(hubee_case_id: nil).or(where.not(hubee_folder_id: nil))
+      .where(created_at: ...30.days.ago)
+      .update_all(hubee_case_id: nil, hubee_folder_id: nil) # rubocop:disable Rails/SkipsModelValidations
+  end
+
   def closed?
     final? && hubee_folder_id.nil?
   end

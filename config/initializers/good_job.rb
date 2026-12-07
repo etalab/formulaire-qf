@@ -7,6 +7,7 @@ Rails.application.configure do
     process_hubee_notifications: {cron: "10 */4 * * *", class: "ReadHubEENotificationsJob"},
     sync_collectivity_statuses: {cron: "5 * * * *", class: "SyncCollectivityStatusesJob"},
     purge_expired_sessions: {cron: "0 * * * *", class: "PurgeExpiredSessionsJob"},
+    purge_expired_shipments: {cron: "15 * * * *", class: "PurgeExpiredShipmentsJob"},
   }
 end
 
