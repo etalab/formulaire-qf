@@ -26,6 +26,23 @@ RSpec.describe HubEE::Api, type: :api do
       end
     end
 
+    context "when HubEE accepts the connection and never answers" do
+      let(:silent_hubee) { TCPServer.new("127.0.0.1", 0) }
+
+      before do
+        allow(Settings.hubee).to receive(:token_url).and_return("https://127.0.0.1:#{silent_hubee.addr[1]}/oauth2/token")
+      end
+
+      after { silent_hubee.close }
+
+      it "gives up in less than the 30 seconds a parent may wait for the failure page" do
+        started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+        expect { create_folder }.to raise_error(HubEE::Api::Error)
+        expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 30
+      end
+    end
+
     context "when the token endpoint refuses the connection" do
       before do
         stub_request(:post, Settings.hubee.token_url).to_raise(Errno::ECONNREFUSED)
