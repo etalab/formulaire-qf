@@ -1,6 +1,6 @@
 class CollectivitiesController < ApplicationController
-  before_action :set_collectivity, only: %i[show no_france_connect]
-  before_action :move_params_to_session, only: :show
+  prepend_before_action :move_params_to_session, only: :show
+  prepend_before_action :set_collectivity, only: %i[show no_france_connect]
 
   def index
     @query = params[:q].to_s.strip
@@ -29,7 +29,6 @@ class CollectivitiesController < ApplicationController
   def move_params_to_session
     PortalSession.new(session).write(@collectivity.siret, params)
     session[:siret] = @collectivity.siret
-    SetupCurrentData.call(session: session, params: params)
   end
 
   def set_collectivity

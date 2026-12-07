@@ -28,6 +28,13 @@ Fonctionnalité: Trouver sa collectivité par sa commune
     Alors la page contient "S'identifier avec FranceConnect"
     Et la page contient "Majastres (04)"
 
+  Scénario: Le titre de l'onglet nomme la collectivité de la page, dès la première visite
+    Quand je cherche "majastres"
+    Et que je clique sur "Majastres"
+    Alors le titre de l'onglet contient "Transmettre mon quotient familial à Majastres via FranceConnect"
+    Quand je me rend sur la page de "COMMUNE DE SAINT PAUL SUR UBAYE"
+    Alors le titre de l'onglet contient "Transmettre mon quotient familial à COMMUNE DE SAINT PAUL SUR UBAYE via FranceConnect"
+
   Scénario: Je trouve ma commune par son code postal
     Quand je cherche "04270"
     Alors la page contient "1 résultat pour « 04270 »"
