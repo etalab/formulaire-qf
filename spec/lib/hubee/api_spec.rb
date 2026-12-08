@@ -122,66 +122,98 @@ RSpec.describe HubEE::Api, type: :api do
       end
     end
 
-    describe "#close" do
-      subject(:close) { session.close(case_id:, current_status: "IN_PROGRESS", folder_id:) }
+    describe "#close_case" do
+      subject(:close_case) { session.close_case(case_id:, current_status: "IN_PROGRESS") }
 
       let(:case_id) { "3fa85f64-5717-4562-b3fc-2c963f66afa6" }
       let(:case_url) { "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1/cases/#{case_id}" }
-      let(:folder_url) { "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1/folders/3fa85f64-5717-4562-b3fc-2c963f66afa6" }
 
       before do
         stub_hubee_create_event
+      end
+
+      it "records the move to CLOSED on the case without notifying the collectivity" do
+        close_case
+
+        expect(
+          a_request(:post, "#{case_url}/events")
+            .with(body: hash_including("caseCurrentStatus" => "IN_PROGRESS", "caseNewStatus" => "CLOSED", "notification" => false))
+        ).to have_been_made.once
+      end
+
+      context "when HubEE refuses the CLOSED event" do
+        before do
+          stub_request(:post, "#{case_url}/events").to_return(status: 400, body: {"errors" => ["refused"]}.to_json)
+        end
+
+        it "fails with HubEE's code, so the close is retried while the case is still open in HubEE" do
+          expect { close_case }.to raise_error(HubEE::Api::Refused) { |refusal| expect(refusal.code).to eq(400) }
+        end
+      end
+
+      shared_examples "a close HubEE did not answer" do
+        it "fails as when HubEE does not answer, as the answer says nothing about the case" do
+          expect { close_case }.to raise_error(HubEE::Api::Error) { |error| expect(error).not_to be_a(HubEE::Api::Refused) }
+        end
+      end
+
+      context "when HubEE answers the CLOSED event with a 502" do
+        before do
+          stub_request(:post, "#{case_url}/events").to_return(status: 502, body: "<html>Bad Gateway</html>")
+        end
+
+        it_behaves_like "a close HubEE did not answer"
+      end
+
+      context "when HubEE answers the CLOSED event with a 503" do
+        before do
+          stub_request(:post, "#{case_url}/events").to_return(status: 503, body: "<html>Service Unavailable</html>")
+        end
+
+        it_behaves_like "a close HubEE did not answer"
+      end
+
+      context "when HubEE answers the CLOSED event with a 429" do
+        before do
+          stub_request(:post, "#{case_url}/events").to_return(status: 429, body: {"errors" => ["too many requests"]}.to_json)
+        end
+
+        it_behaves_like "a close HubEE did not answer"
+      end
+    end
+
+    describe "#close_folder" do
+      subject(:close_folder) { session.close_folder(folder_id: "3fa85f64-5717-4562-b3fc-2c963f66afa6") }
+
+      let(:folder_url) { "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1/folders/3fa85f64-5717-4562-b3fc-2c963f66afa6" }
+
+      before do
         stub_hubee_close_folder
       end
 
-      shared_examples "a closed case" do
-        it "records the move to CLOSED on the case without notifying the collectivity" do
-          close
+      it "closes the folder" do
+        close_folder
 
-          expect(
-            a_request(:post, "#{case_url}/events")
-              .with(body: hash_including("caseCurrentStatus" => "IN_PROGRESS", "caseNewStatus" => "CLOSED", "notification" => false))
-          ).to have_been_made.once
+        expect(a_request(:patch, folder_url).with(body: {"globalStatus" => "CLOSED"})).to have_been_made.once
+      end
+
+      context "when HubEE refuses to close the folder" do
+        before do
+          stub_request(:patch, folder_url).to_return(status: 400, body: {"errors" => ["refused"]}.to_json)
+        end
+
+        it "fails with HubEE's code, so the close is retried while the folder is still open in HubEE" do
+          expect { close_folder }.to raise_error(HubEE::Api::Refused) { |refusal| expect(refusal.code).to eq(400) }
         end
       end
 
-      context "with a folder id" do
-        let(:folder_id) { "3fa85f64-5717-4562-b3fc-2c963f66afa6" }
-
-        it_behaves_like "a closed case"
-
-        it "closes the folder" do
-          close
-
-          expect(a_request(:patch, folder_url).with(body: {"globalStatus" => "CLOSED"})).to have_been_made.once
+      context "when HubEE answers the folder close with a 503" do
+        before do
+          stub_request(:patch, folder_url).to_return(status: 503, body: "<html>Service Unavailable</html>")
         end
 
-        context "when HubEE refuses the CLOSED event" do
-          before do
-            stub_request(:post, "#{case_url}/events").to_return(status: 502, body: "<html>Bad Gateway</html>")
-          end
-
-          it "fails, so the job retries the close of a case still open in HubEE" do
-            expect { close }.to raise_error(HubEE::Api::Error)
-          end
-
-          it "leaves the folder open for the retry" do
-            suppress(HubEE::Api::Error) { close }
-
-            expect(a_request(:patch, folder_url)).not_to have_been_made
-          end
-        end
-      end
-
-      context "without a folder id" do
-        let(:folder_id) { nil }
-
-        it_behaves_like "a closed case"
-
-        it "does not touch any folder" do
-          close
-
-          expect(a_request(:patch, %r{/teledossiers/v1/folders/})).not_to have_been_made
+        it "fails as when HubEE does not answer, as the answer says nothing about the folder" do
+          expect { close_folder }.to raise_error(HubEE::Api::Error) { |error| expect(error).not_to be_a(HubEE::Api::Refused) }
         end
       end
     end

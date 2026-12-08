@@ -15,11 +15,16 @@ class HubEE::Api
     get(url, query_params: {maxResult: ACTIVE_SUBSCRIPTIONS_LIMIT, status: "Actif", processCode: "FormulaireQF"})
   end
 
-  def close(case_id:, current_status:, folder_id:)
+  def close_case(case_id:, current_status:)
     response = create_event(case_id:, current_status:, new_status: "CLOSED")
-    raise Error, "HubEE refused the CLOSED event with #{response.code}: the case stays open" unless response.success?
+    raise_unless_closed(response, "the CLOSED event", "case")
+  end
 
-    close_folder(folder_id:) if folder_id.present?
+  def close_folder(folder_id:)
+    url = "#{Settings.hubee.base_url}/teledossiers/v1/folders/#{folder_id}"
+
+    response = patch(url, body: {"globalStatus" => "CLOSED"})
+    raise_unless_closed(response, "the folder close", "folder")
   end
 
   def create_folder(folder:)
@@ -77,10 +82,15 @@ class HubEE::Api
 
   private
 
-  def close_folder(folder_id:)
-    url = "#{Settings.hubee.base_url}/teledossiers/v1/folders/#{folder_id}"
+  def raise_unless_closed(response, request, resource)
+    return if response.success?
+    raise Refused.new("HubEE refused #{request} with #{response.code}: the #{resource} stays open", code: response.code) if refusal?(response)
 
-    patch(url, body: {"globalStatus" => "CLOSED"})
+    raise Error, "HubEE did not answer #{request} (#{response.code}): the #{resource} stays open"
+  end
+
+  def refusal?(response)
+    response.code.between?(400, 499) && response.code != 429
   end
 
   def create_event(case_id:, current_status:, new_status:)
