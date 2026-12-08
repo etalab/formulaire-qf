@@ -40,6 +40,7 @@ Fonctionnalité: Transmettre mes informations
     Alors la page contient "Vos informations ont bien été transmises à Majastres (04)"
     Et la page contient la référence de ma demande
     Et la page ne contient pas "Retourner sur le site de ma collectivité"
+    Et la page ne contient pas "Durée restante"
 
   Scénario: Après avoir transmis mes données, je dois m'identifier de nouveau pour les transmettre encore
     Et que j'ai un quotient familial MSA avec des enfants via France Connect

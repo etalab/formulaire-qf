@@ -20,6 +20,7 @@ Fonctionnalité: Gestion des erreurs API
     Et la page contient "Votre attestation MSA sur le site de la MSA"
     Et la page contient "Votre attestation CAF sur le guide de la CAF (PDF, 309 Ko)"
     Et la page contient "Un rapport d'erreur a été transmis"
+    Et la page ne contient pas "Durée restante"
 
   Scénario: HubEE ne répond pas
     Sachant que j'ai un compte sur FranceConnect

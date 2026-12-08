@@ -16,7 +16,7 @@ fr:
     logout: Se déconnecter
     faq: Aide et FAQ
   footer:
-    tagline: Ce site propose un formulaire à compléter par les citoyens pour permettre à leurs collectivités de collecter leur données d'identité et leur quotient familial.
+    tagline: Ce site propose un formulaire à compléter par les citoyens pour permettre à leurs collectivités de collecter leurs données d'identité et leur quotient familial.
     external_links:
       - particulier.api.gouv.fr
       - api.gouv.fr
@@ -130,7 +130,7 @@ fr:
         - "Par mail, à l'adresse de contact de votre collectivité (sur son site)"
         - Au guichet de votre mairie
       callout:
-        title: Aidez nous à améliorer ce service
+        title: Aidez-nous à améliorer ce service
         text: Ce service ne fonctionne qu’avec FranceConnect, et cela semble manifestement vous avoir dissuadé de poursuivre, pouvez-vous nous dire pourquoi ?
         button: Répondre au questionnaire (2min)
 
@@ -150,7 +150,7 @@ fr:
       info:
         title: Ce qui va se passer
         paragraph_1: En terminant la démarche, toutes les données précédentes vont être transmises à %{collectivity}.
-        paragraph_2: "Si %{collectivity} a une politique tarifaire qui prévoit de demander régulièrement votre quotient familial et qu'elle a mis en place la fonctionnalité technique de mise à jour automatique, elle conservera vos données d'identité pour actualiser votre quotient familial. Vous bénéficierez ainsi d'une tarification ajustée au plus prêt de vos ressources."
+        paragraph_2: "Si %{collectivity} a une politique tarifaire qui prévoit de demander régulièrement votre quotient familial et qu'elle a mis en place la fonctionnalité technique de mise à jour automatique, elle conservera vos données d'identité pour actualiser votre quotient familial. Vous bénéficierez ainsi d'une tarification ajustée au plus près de vos ressources."
         link: "En savoir plus sur la gestion de vos données personnelles"
       next_button: "Transmettre mes données à %{collectivity}"
       sending_button: "Transmission en cours…"
