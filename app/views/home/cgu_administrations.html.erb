@@ -101,7 +101,7 @@
 
 	<p>Les <strong>Administrations</strong> peuvent être amenées à sous-traiter la gestion de leur service informatique à des tiers externes, les <strong>Éditeurs</strong>.</p>
 	<p>⚠️ L&#39;<strong>Éditeur</strong> ne doit en aucun cas être le destinataire de la donnée.</p>
-	<p>Si l&#39;<strong>Administration</strong> utilise un logiciel sur étagère proposé par un <strong>Éditeur</strong> et souhaite bénéficier du <strong>Service</strong> l&#39;éditeur doit prendre contact avec API Particulier (api-particulier@api.gouv.fr) afin de mettre en place : </p>
+	<p>Si l&#39;<strong>Administration</strong> utilise un logiciel sur étagère proposé par un <strong>Éditeur</strong> et souhaite bénéficier du <strong>Service</strong> l&#39;éditeur doit prendre contact avec API Particulier (<%= mail_to "api-particulier@api.gouv.fr" %>) afin de mettre en place : </p>
 	<ul>
 	<li>un modèle de formulaire Datapass de demande d&#39;habilitation au <strong>Service</strong>, que l&#39;ensemble des <strong>Administrations</strong> devront compléter. Le <%= external_link("questionnaire suivant", "https://form.typeform.com/to/GU90FCIE") %> est transmis à l&#39;Éditeur dans l&#39;objectif d&#39;élaborer le modèle.</li>
 	<li>un compte &quot;éditeur&quot; sur <strong>Hubee</strong>, qui permettra par la suite de récupérer les clés d&#39;accès techniques de chaque <strong>Administration</strong> pour brancher leur logiciel avec <strong>Hubee</strong>. </li>
@@ -185,7 +185,7 @@
 	<li>elle garantit que l&#39;accès aux données par <strong>Hubee</strong>, par le <strong>Portail Hubee</strong> ou par son propre logiciel, est uniquement possible aux agents duement habilités ;</li>
 	<li>elle garantit que l&#39;accès au <strong>Compte API Particulier</strong> est uniquement rendu accessible aux agents duement habilités - <i>Pour les administrations ayant obtenu un jeton API Particulier</i> -;</li>
 	<li>elle garantit la confidentialité du jeton d&#39;accès <strong>API Particulier</strong> - <i>Pour les administrations ayant obtenu un jeton API Particulier</i> -. Dès lors que la confidentialité du jeton a pu être compromise, y compris de manière accidentelle, le jeton doit être révoqué. 
-	À ces fins, l&#39;<strong>Administration</strong> s’engage à alerter sans délai la <strong>DINUM</strong> en envoyant un courriel à support@particulier.api.gouv.fr.</li>
+	À ces fins, l&#39;<strong>Administration</strong> s’engage à alerter sans délai la <strong>DINUM</strong> en envoyant un courriel à <%= mail_to "support@particulier.api.gouv.fr" %>.</li>
 	</ul>
 	<p>En cas d’incident grave dans l’utilisation du <strong>Service</strong>, l&#39;<strong>Administration</strong> s’engage à coopérer avec la <strong>DINUM</strong> dans la réalisation d’un audit, en fournissant toutes les informations nécessaires.</p>
 	<p>Dans ses procédures internes, l&#39;<strong>Administration</strong> s’engage à ne pas considérer la non-transmission d’une donnée par le biais du <strong>Service</strong>, comme impliquant une réponse non conforme entrainant directement le rejet de la démarche de l’<strong>Usager</strong>. Dans ce cas, le <strong>Formulaire QF</strong> a été conçu par la <strong>DINUM</strong> de façon à proposer des alternatives aux <strong>Usagers</strong>. L&#39;<strong>Administration</strong> s&#39;engage à permettre à l’<strong>Usager</strong> de finaliser sa demande via une procédure alternative.</p>
@@ -278,7 +278,7 @@
 
 	<p>La <strong>DINUM</strong> s&#39;engage à prendre toutes les précautions utiles pour préserver la sécurité des données collectées auprès de l&#39;<strong>Usager</strong> ou de l&#39;<strong>Administration</strong>, et notamment empêcher qu&#39;elles soient déformées et endommagées ou que des tiers non autorisés y aient accès.</p>
 	<p>La <strong>DINUM</strong> garantit aux <strong>Usagers</strong> du <strong>Formulaire QF</strong> et aux contacts de l&#39;<strong>Administration</strong>, les droits d&#39;accès, de rectification et d&#39;opposition prévus par la Loi n° 78-17 du 6 janvier 1978 relative à l’informatique, aux fichiers et aux libertés.</p>
-	<p>Ces droits s’exercent via l’adresse mail api-particulier@api.gouv.fr.</p>
+	<p>Ces droits s’exercent via l’adresse mail <%= mail_to "api-particulier@api.gouv.fr" %>.</p>
 	<p>La <strong>DINUM</strong> s&#39;engage à n&#39;opérer aucune commercialisation des informations des <strong>Usagers</strong> transmises au moyen du <strong>Formulaire QF</strong>, et à ne pas les communiquer à des tiers, en dehors des cas prévus par la loi.</p>
 	<p>La <strong>DINUM</strong> s&#39;engage à n&#39;opérer aucune commercialisation des informations des contacts de l&#39;<strong>Administration</strong> lors du processus d&#39;adhésion et de l&#39;utilisation du <strong>Service</strong>, et à ne pas les communiquer à des tiers, en dehors des cas prévus par la loi.</p>
 
@@ -314,6 +314,6 @@
 		6. Nous contacter
 	</h2>
 
-	<p>Pour toute demande concernant une difficulté technique, un problème lié à l’utilisation du <strong>Formulaire QF</strong> et du <strong>Service</strong>, ou vos données personnelles (droit d’accès CNIL), vous pouvez nous contacter à l’adresse e-mail api-particulier@api.gouv.fr</p>
+	<p>Pour toute demande concernant une difficulté technique, un problème lié à l’utilisation du <strong>Formulaire QF</strong> et du <strong>Service</strong>, ou vos données personnelles (droit d’accès CNIL), vous pouvez nous contacter à l’adresse e-mail <%= mail_to "api-particulier@api.gouv.fr" %></p>
 	<p>Le 05 décembre 2026 </p>
 </div>
