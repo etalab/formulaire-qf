@@ -40,6 +40,21 @@ RSpec.describe AlertPendingShipmentsJob, type: :job do
         ])
       end
 
+      it "names a reported collectivité again, as a new Sentry issue, once it got a status and then stopped for 30 days again" do
+        create(:shipment, collectivity: silent, created_at: 31.days.ago)
+        job
+        answered = create(:shipment, collectivity: silent)
+        answered.update_hubee_status!("SI_RECEIVED")
+        create(:shipment, collectivity: silent, created_at: 1.minute.from_now)
+
+        Timecop.freeze(Time.zone.local(2027, 1, 8, 8)) { described_class.perform_now }
+
+        expect(alerts.map(&:last)).to eq([
+          ["hubee-collectivity-without-status", silent.id.to_s, ""],
+          ["hubee-collectivity-without-status", silent.id.to_s, "2026-12-08 08:00:00 +0100"],
+        ])
+      end
+
       it "leaves out an inactive collectivité and a test collectivité, as nothing can be relaunched there" do
         create(:shipment, collectivity: create(:collectivity, siret: "21560171500018", status: "inactive"), created_at: 31.days.ago)
         create(:shipment, collectivity: create(:collectivity, siret: Collectivity::TEST_SIRETS.first), created_at: 31.days.ago)

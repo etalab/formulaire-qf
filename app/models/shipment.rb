@@ -42,7 +42,10 @@ class Shipment < ApplicationRecord
   end
 
   def update_hubee_status!(status)
-    update!(hubee_status: status.downcase)
+    transaction do
+      update!(hubee_status: status.downcase)
+      collectivity.touch(:last_status_at) # rubocop:disable Rails/SkipsModelValidations
+    end
   end
 
   def final?
