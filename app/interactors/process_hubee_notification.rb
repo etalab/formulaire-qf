@@ -62,8 +62,9 @@ class ProcessHubEENotification < BaseInteractor
   end
 
   def close_case
+    alert = shipment.nil? && !Shipment.hubee_ids_forgotten?(session.case_created_at(case_id: notification.case_id))
     session.close_case(case_id: notification.case_id, current_status: event.case_current_status)
-    return if shipment
+    return unless alert
 
     Sentry.capture_message(
       "No shipment found for case_id: #{notification.case_id}, cannot delete folder.",

@@ -5,6 +5,8 @@ class Shipment < ApplicationRecord
 
   belongs_to :collectivity
 
+  HUBEE_IDS_KEPT = 30.days
+
   PARIS_MONTH = Arel.sql("DATE_TRUNC('month', shipments.created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Paris')::date")
 
   def self.monthly_counts
@@ -18,8 +20,12 @@ class Shipment < ApplicationRecord
 
   def self.forget_hubee_ids
     where.not(hubee_case_id: nil).or(where.not(hubee_folder_id: nil))
-      .where(created_at: ...30.days.ago)
+      .where(created_at: ...HUBEE_IDS_KEPT.ago)
       .update_all(hubee_case_id: nil, hubee_folder_id: nil) # rubocop:disable Rails/SkipsModelValidations
+  end
+
+  def self.hubee_ids_forgotten?(case_created_at)
+    case_created_at.present? && case_created_at < HUBEE_IDS_KEPT.ago
   end
 
   def self.archive_expired

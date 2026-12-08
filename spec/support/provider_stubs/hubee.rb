@@ -97,6 +97,18 @@ module ProviderStubs::HubEE
       .to_return(status: 204, body: "", headers: {})
   end
 
+  def stub_hubee_case(id:, created_at:)
+    stub_request(:get, "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1/cases/#{id}")
+      .to_return(status: 200, body: {
+        "id" => id,
+        "status" => "DONE",
+        "processCode" => "FormulaireQF",
+        "externalId" => "Formulaire-QF-ABCDEF1234567-01",
+        "createDateTime" => created_at&.iso8601(3),
+        "updateDateTime" => created_at&.iso8601(3),
+      }.to_json, headers: {"Content-Type" => "application/json"})
+  end
+
   def stub_hubee_create_event
     stub_request(:post, "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1/cases/3fa85f64-5717-4562-b3fc-2c963f66afa6/events")
       .to_return(status: 201, body: "", headers: {})
