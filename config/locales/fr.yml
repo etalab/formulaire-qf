@@ -30,7 +30,7 @@ fr:
     faq:
       browser_title: Aide et Foire aux questions
       banner:
-        text: <span class="title-highlight"><strong>Aide</span> et <span class="title-highlight">Foire aux questions</strong></span> du formulaire national de transmission du quotient familial
+        text: <span class="title-highlight"><strong>Aide</strong></span> et <span class="title-highlight"><strong>Foire aux questions</strong></span> du formulaire national de transmission du quotient familial
     index:
       browser_title: Introduction démarche
       title: Accueil
