@@ -8,7 +8,7 @@
 
 <p>
   À cette fin, le <strong>Pôle Ouverture et Circulation de la Donnée de la DINUM</strong> met en œuvre la stratégie
-  décrite dans son : <a href="https://datapass.api.gouv.fr/schema_pluriannuel" target="_blank">schéma pluriannuel 2025-2028</a>.
+  décrite dans son : <%= external_link("schéma pluriannuel 2025-2028", "https://datapass.api.gouv.fr/schema_pluriannuel") %>.
 </p>
 
 <p>
@@ -18,29 +18,55 @@
 <h2>État de conformité</h2>
 
 <p>
-  <strong>Quotient Familial Numérique | Contre audit | avril 2025
-  <a target="_blank" href="https://quotient-familial.numerique.gouv.fr/">https://quotient-familial.numerique.gouv.fr/</a></strong>
-  est <strong>totalement conforme</strong> avec le référentiel général d’amélioration de l’accessibilité (RGAA).
+  Le <strong>formulaire national de transmission du quotient familial</strong>
+  (<a href="https://quotient-familial.numerique.gouv.fr/">https://quotient-familial.numerique.gouv.fr/</a>)
+  est <strong>partiellement conforme</strong> avec le référentiel général d’amélioration de l’accessibilité (RGAA),
+  version 4.1.2, en raison des non-conformités énumérées ci-dessous.
 </p>
 
-<h2>Résultats des tests</h2>
+<h3>Résultats des tests</h3>
 
 <p>
-  L’audit de conformité réalisé par
+  L’audit de conformité réalisé en avril 2025 par
   <strong>la Brigade d'Intervention du Numérique (BIN) de la DINUM (Direction interministérielle du Numérique)</strong>
-  révèle que <strong>100%</strong> des critères du RGAA version 4.1.2 sont respectés.
+  concluait que <strong>100 %</strong> des critères du RGAA version 4.1.2 étaient respectés.
 </p>
-
-<h2> Établissement de cette déclaration d’accessibilité </h2>
 
 <p>
-  Cette déclaration a été établie le <strong><time datetime="2025-04-25"> 25 avril 2025</time></strong>. Elle a été mise à jour le
-  <strong><time datetime="2025-07-24">24 juillet 2025</time></strong>.
+  Le site a changé depuis. En novembre 2026, une revue partielle de son code a relevé des défauts sur les critères
+  6.1, 8.2, 8.6, 8.7, 9.1, 12.6, 12.7 et 13.2. Ces défauts ont été corrigés en décembre 2026, sauf ceux énumérés
+  sous « Non-conformités ».
 </p>
 
-<h3> Technologies utilisées pour la réalisation de l’audit </h3>
+<p>
+  Les autres critères n’ont pas été testés de nouveau depuis avril 2025. Le taux de conformité actuel n’est donc pas
+  connu : seul un nouvel audit complet peut le donner.
+</p>
+
+<h2>Contenus non accessibles</h2>
+
+<h3>Non-conformités</h3>
 
 <ul>
+  <li>
+    Page « Erreur d’authentification », affichée après un échec de connexion avec FranceConnect : son titre d’onglet
+    ne décrit pas la page (critère 8.6), et un message en anglais n’est pas signalé comme tel (critère 8.7).
+  </li>
+</ul>
+
+<h2>Établissement de cette déclaration d’accessibilité</h2>
+
+<p>
+  Cette déclaration a été établie le <strong><time datetime="2025-04-25">25 avril 2025</time></strong>. Elle a été mise à jour le
+  <strong><time datetime="2026-12-08">8 décembre 2026</time></strong>.
+</p>
+
+<h3>Technologies utilisées pour la réalisation du site</h3>
+
+<ul>
+  <li>HTML5</li>
+  <li>CSS</li>
+  <li>JavaScript</li>
 </ul>
 
 <h3>Environnement de test</h3>
@@ -93,13 +119,13 @@
 <h2>Retour d’information et contact</h2>
 
 <p>
-  Si vous n’arrivez pas à accéder à un contenu ou à un service, vous pouvez contacter le responsable de Quotient
-  Familial Numérique | Contre audit | avril 2025 pour être orienté vers une alternative accessible ou obtenir le contenu
+  Si vous n’arrivez pas à accéder à un contenu ou à un service, vous pouvez contacter le responsable du
+  formulaire national de transmission du quotient familial pour être orienté vers une alternative accessible ou obtenir le contenu
   sous une autre forme.
 </p>
 
 <ul>
-  <li> Contacter <strong>Direction interministérielle du numérique : <%= mail_to "api-particulier@api.gouv.fr" %></strong></li>
+  <li>Contacter la Direction interministérielle du numérique : <%= mail_to "api-particulier@api.gouv.fr" %></li>
 </ul>
 
 <h2>Voies de recours</h2>
@@ -120,4 +146,3 @@
   <li> Envoyer un courrier par la poste (gratuit, ne pas mettre de timbre) à :<br><span>Défenseur des droits<br> Libre réponse 71120<br> 75342 Paris CEDEX 07</span>
   </li>
 </ul>
-
