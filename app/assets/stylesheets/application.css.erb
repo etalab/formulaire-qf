@@ -116,11 +116,13 @@ a.image-link {
   --active-tint: none;
   transition: transform 0.1s ease-in-out;
 }
-a.image-link:hover {
-  transform: scale(1.05);
-}
-a.image-link:active {
-  transform: scale(1);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a.image-link:hover {
+    transform: scale(1.05);
+  }
+  a.image-link:active {
+    transform: scale(1);
+  }
 }
 
 .fr-tile .figure {
