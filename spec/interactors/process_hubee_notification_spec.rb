@@ -198,28 +198,6 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
                     it_behaves_like "a notification for a closed shipment"
                   end
                 end
-
-                context "when there is no matching shipment" do
-                  let(:case_id) { "5678" }
-                  let(:status) { "DONE" }
-
-                  before do
-                    allow(session).to receive(:close_case)
-                  end
-
-                  it "closes the case" do
-                    expect(session).to receive(:close_case).with(case_id: "1234", current_status: "SENT")
-                    interactor
-                  end
-
-                  it "alerts once per case" do
-                    expect(Sentry).to receive(:capture_message).with(
-                      "No shipment found for case_id: 1234, cannot delete folder.",
-                      fingerprint: ["hubee-notification-without-shipment", "1234"]
-                    )
-                    interactor
-                  end
-                end
               end
 
               context "when the event is not processable" do
@@ -308,6 +286,103 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
 
     def notification_deletion
       a_request(:delete, "#{hubee}/notifications/notification_uuid")
+    end
+
+    describe "a final status for a case the app does not find" do
+      let!(:shipment) { nil }
+
+      before do
+        allow(Sentry).to receive(:capture_message)
+      end
+
+      def no_shipment_alert
+        have_received(:capture_message).with(
+          "No shipment found for case_id: case_uuid, cannot delete folder.",
+          fingerprint: ["hubee-notification-without-shipment", "case_uuid"]
+        )
+      end
+
+      context "when HubEE created the case 31 days ago, so the app erased its id on purpose" do
+        before do
+          stub_hubee_case(id: "case_uuid", created_at: 31.days.ago)
+        end
+
+        it "closes the case with no alert, marks the event received and deletes the notification" do
+          process
+
+          expect(closed_event).to have_been_made.once
+          expect(Sentry).not_to have_received(:capture_message)
+          expect(a_request(:patch, "#{hubee}/cases/case_uuid/events/event_uuid").with(body: {"status" => "RECEIVED"})).to have_been_made.once
+          expect(notification_deletion).to have_been_made.once
+        end
+      end
+
+      context "when HubEE created the case 29 days ago, so the app should still know it" do
+        before do
+          stub_hubee_case(id: "case_uuid", created_at: 29.days.ago)
+        end
+
+        it "closes the case and alerts once per case" do
+          process
+
+          expect(closed_event).to have_been_made.once
+          expect(Sentry).to no_shipment_alert
+        end
+      end
+
+      context "when HubEE refuses to give the case" do
+        before do
+          stub_request(:get, "#{hubee}/cases/case_uuid").to_return(status: 404, body: {"errors" => ["not found"]}.to_json)
+        end
+
+        it "closes the case and alerts, as its age is unknown" do
+          process
+
+          expect(closed_event).to have_been_made.once
+          expect(Sentry).to no_shipment_alert
+        end
+      end
+
+      context "when HubEE gives the case with no creation date" do
+        before do
+          stub_hubee_case(id: "case_uuid", created_at: nil)
+        end
+
+        it "closes the case and alerts, as its age is unknown" do
+          process
+
+          expect(closed_event).to have_been_made.once
+          expect(Sentry).to no_shipment_alert
+        end
+      end
+
+      context "when HubEE does not answer the case read" do
+        before do
+          stub_request(:get, "#{hubee}/cases/case_uuid").to_timeout
+        end
+
+        it "fails before the CLOSED event, so the retry does not send it twice" do
+          expect { process }.to raise_error(HubEE::Api::Error)
+
+          expect(closed_event).not_to have_been_made
+          expect(Sentry).not_to have_received(:capture_message)
+        end
+      end
+
+      [503, 429].each do |code|
+        context "when HubEE answers the case read with a #{code}" do
+          before do
+            stub_request(:get, "#{hubee}/cases/case_uuid").to_return(status: code, body: {"errors" => ["unavailable"]}.to_json)
+          end
+
+          it "fails before the CLOSED event with no alert, as HubEE is down, not refusing" do
+            expect { process }.to raise_error(HubEE::Api::Error)
+
+            expect(closed_event).not_to have_been_made
+            expect(Sentry).not_to no_shipment_alert
+          end
+        end
+      end
     end
 
     context "when HubEE refuses the folder close, then accepts it" do
@@ -444,6 +519,10 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
 
         context "when there is no shipment for the case" do
           let!(:shipment) { nil }
+
+          before do
+            stub_hubee_case(id: "case_uuid", created_at: 1.day.ago)
+          end
 
           it "alerts once per case that it stays open, and deletes the notification" do
             process
