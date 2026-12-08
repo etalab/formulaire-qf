@@ -75,6 +75,21 @@ RSpec.describe "Statistics", type: :request do
     expect(page).to have_text("3 transmis en novembre 2026 le dernier mois terminé", normalize_ws: true)
   end
 
+  it "keeps counting the sendings of each month after those older than 90 days are deleted" do
+    create(:shipment, collectivity: collectivity, created_at: Time.zone.local(2026, 8, 20, 12))
+    create(:shipment, collectivity: collectivity, hubee_status: :done, created_at: Time.zone.local(2026, 9, 2, 12))
+    create(:shipment, collectivity: collectivity, hubee_status: :done, created_at: Time.zone.local(2026, 9, 20, 12))
+    create(:shipment, collectivity: create(:collectivity, siret: Collectivity::TEST_SIRETS.first), created_at: Time.zone.local(2026, 9, 3, 12))
+    create(:shipment, collectivity: collectivity, created_at: Time.zone.local(2026, 11, 15, 12))
+
+    PurgeExpiredShipmentsJob.perform_now
+    get "/stats"
+
+    expect(page).to have_text("depuis son ouverture en août 2026.", normalize_ws: true)
+    expect(rows).to eq([["novembre 2026", "1"], ["septembre 2026", "2"], ["août 2026", "1"]])
+    expect(page.find("tfoot td")).to have_text("4")
+  end
+
   it "writes one collectivité and one quotient familial in the singular" do
     Collectivity.where.not(id: collectivity.id).find_each(&:inactive!)
     create(:shipment, collectivity: collectivity, created_at: Time.zone.local(2026, 11, 15, 12))

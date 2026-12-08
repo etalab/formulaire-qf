@@ -11,6 +11,7 @@ class Collectivity < ApplicationRecord
   after_save_commit -> { SyncServedCommunesJob.perform_later(self) }, if: :saved_change_to_code_cog?
 
   has_many :shipments, dependent: :destroy
+  has_many :monthly_shipment_counts, dependent: :delete_all
   has_many :served_communes, dependent: :delete_all
 
   scope :search, ->(query) {
