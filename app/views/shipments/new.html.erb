@@ -48,19 +48,7 @@
     <% end %>
   </div>
 
-  <div class="fr-grid-row fr-my-3w">
-    <div class="fr-col">
-      <%= link_to t('shared.previous_button'), collectivity_path(@collectivity.siret), class: "fr-btn fr-btn--secondary fr-btn--icon-left fr-fi-arrow-left-line fr-mb-1w" %>
-    </div>
-
-    <%= form_tag(collectivity_shipments_path(params[:collectivity_id]), method: 'post', data: {turbo: false, controller: "submit-once", action: "submit->submit-once#disable", submit_once_message_value: t('.sending_button')}) do %>
-      <%= button_tag type: :submit, class: "fr-btn fr-btn--lg fr-btn--icon-right fr-fi-arrow-right-line" do %>
-        <%= simple_format t('.next_button', collectivity: @collectivity.display_name), { }, wrapper_tag: 'span' %>
-      <% end %>
-    <% end %>
-  </div>
-
-  <div class="fr-alert fr-alert--info">
+  <div class="fr-alert fr-alert--info fr-mt-3w">
     <h3 class="fr-alert__title"><%= t('.info.title') %></h3>
     <p class="fr-my-2w">
       <span class="fr-icon-success-fill success-green" aria-hidden="true"></span>
@@ -75,5 +63,17 @@
         <%= t('.info.link')%>
       </a>
     </p>
+  </div>
+
+  <div class="fr-grid-row fr-my-3w">
+    <div class="fr-col">
+      <%= link_to t('shared.previous_button'), collectivity_path(@collectivity.siret), class: "fr-btn fr-btn--secondary fr-btn--icon-left fr-fi-arrow-left-line fr-mb-1w" %>
+    </div>
+
+    <%= form_tag(collectivity_shipments_path(params[:collectivity_id]), method: 'post', data: {turbo: false, controller: "submit-once", action: "submit->submit-once#disable", submit_once_message_value: t('.sending_button')}) do %>
+      <%= button_tag type: :submit, class: "fr-btn fr-btn--lg fr-btn--icon-right fr-fi-arrow-right-line" do %>
+        <%= simple_format t('.next_button', collectivity: @collectivity.display_name), { }, wrapper_tag: 'span' %>
+      <% end %>
+    <% end %>
   </div>
 </div>
