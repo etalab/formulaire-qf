@@ -1,7 +1,14 @@
 class Collectivity < ApplicationRecord
   TEST_SIRETS = %w[11111111111111 11111111111112].freeze
+  SILENCE = 30.days
 
   scope :real, -> { where.not(siret: TEST_SIRETS) }
+  scope :silent, -> {
+    silent_since = SILENCE.ago
+    real.active
+      .where(last_status_at: [nil, ...silent_since])
+      .where(id: Shipment.pending.where(created_at: ...silent_since).select(:collectivity_id))
+  }
 
   enum :status, {active: "active", inactive: "inactive"}
   validates :name, :siret, :code_cog, :status, :departement, presence: true
