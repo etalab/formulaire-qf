@@ -24,3 +24,22 @@ describe "Return address from a collectivité portal" do
     expect(confirmation_page_after_portal_entry("http://exa mple.com")).not_to include("exa mple", "Retourner sur le site de ma collectivité")
   end
 end
+
+describe "A collectivité address with a page name in place of the SIRET" do
+  %w[me_connecter sans_france_connect envoyer_mes_donnees erreur].each do |page|
+    it "shows the list with no message for /collectivites/#{page}" do
+      get "/collectivites/#{page}"
+
+      expect(response).to redirect_to("/collectivites")
+      follow_redirect!
+      expect(response.body).not_to include("Collectivité non trouvée")
+    end
+  end
+
+  it "keeps the message for any other value" do
+    get "/collectivites/00000000000000"
+    follow_redirect!
+
+    expect(response.body).to include("Collectivité non trouvée")
+  end
+end
