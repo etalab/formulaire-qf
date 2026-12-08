@@ -7,6 +7,10 @@ class Shipment < ApplicationRecord
 
   HUBEE_IDS_KEPT = 30.days
 
+  SERIES_DELAY = 7.days
+  SERIES_LENGTH = 10
+  SERIES_COLLECTIVITIES = 3
+
   PARIS_MONTH = Arel.sql("DATE_TRUNC('month', shipments.created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Paris')::date")
 
   def self.monthly_counts
@@ -16,6 +20,22 @@ class Shipment < ApplicationRecord
       .count
 
     finished_months.merge(MonthlyShipmentCount.by_month) { |_month, live, archived| live + archived }.sort.reverse.to_h
+  end
+
+  def self.pending_series
+    rows = joins(:collectivity).merge(Collectivity.real)
+      .where(created_at: ...SERIES_DELAY.ago)
+      .order(:created_at, :id)
+      .pluck(:created_at, :collectivity_id, :first_status_at)
+
+    pending_after_delay = ->((sent_at, _, first_status_at)) { first_status_at.nil? || first_status_at > sent_at + SERIES_DELAY }
+    runs = rows.chunk_while { |row, next_row| pending_after_delay.call(row) && pending_after_delay.call(next_row) }
+
+    runs.filter_map do |run|
+      started_at = run.first.first
+      collectivity_ids = run.map(&:second).uniq
+      started_at..run.last.first if started_at >= Collectivity::SILENCE.ago && run.size >= SERIES_LENGTH && collectivity_ids.size >= SERIES_COLLECTIVITIES
+    end
   end
 
   def self.forget_hubee_ids
@@ -42,7 +62,11 @@ class Shipment < ApplicationRecord
   end
 
   def update_hubee_status!(status)
-    update!(hubee_status: status.downcase)
+    self.first_status_at ||= Time.current
+    transaction do
+      update!(hubee_status: status.downcase)
+      collectivity.touch(:last_status_at) # rubocop:disable Rails/SkipsModelValidations
+    end
   end
 
   def final?

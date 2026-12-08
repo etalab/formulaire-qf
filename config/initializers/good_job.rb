@@ -8,6 +8,7 @@ Rails.application.configure do
     sync_collectivity_statuses: {cron: "5 * * * *", class: "SyncCollectivityStatusesJob"},
     purge_expired_sessions: {cron: "0 * * * *", class: "PurgeExpiredSessionsJob"},
     purge_expired_shipments: {cron: "15 * * * *", class: "PurgeExpiredShipmentsJob"},
+    alert_pending_shipments: {cron: "0 8 * * *", class: "AlertPendingShipmentsJob"},
   }
 end
 
