@@ -10,8 +10,10 @@ Fonctionnalité: Consulter les pages statiques
     Et le titre de l'onglet contient "Aide et Foire aux questions"
 
   Scénario: Je me rends sur la déclaration d'accessibilité
-    Et que je clique sur "Accessibilité"
+    Et que je clique sur "Accessibilité : partiellement conforme"
     Alors le titre de l'onglet contient "Déclaration d’accessibilité"
+    Et la page contient "partiellement conforme"
+    Et la page ne contient pas "totalement conforme"
 
   Scénario: Je me rends sur les CGU usagers
     Et que je clique sur "Conditions Générales d'Utilisation - Usagers"
