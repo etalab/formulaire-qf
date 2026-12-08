@@ -21,6 +21,28 @@ Fonctionnalité: Gestion des erreurs API
     Et la page contient "Votre attestation CAF avec le Guide CAF : Télécharger une attestation depuis Mon Compte (PDF, 309 Ko)"
     Et la page contient "Un rapport d'erreur a été transmis"
     Et la page ne contient pas "Durée restante"
+    Et la page contient "Ce problème est peut-être passager"
+    Et la page contient "Réessayer l'envoi"
+
+  Scénario: Après un échec de l'envoi, je réessaie depuis la page de ma collectivité
+    Sachant que j'ai un compte sur FranceConnect
+    Et que j'ai un quotient familial CAF sans enfants via France Connect
+    Et que l'envoi d'un dossier à hubee échouera
+    Et que je clique sur "S'identifier avec FranceConnect"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
+    Quand je clique sur "Réessayer l'envoi"
+    Alors la page contient "Je m'identifie via FranceConnect"
+    Et la page contient "Transmission du quotient familial et des données d'identité à Majastres (04)"
+
+  Scénario: En rechargeant la page d'erreur après un échec de l'envoi, je ne peux plus réessayer
+    Sachant que j'ai un compte sur FranceConnect
+    Et que j'ai un quotient familial CAF sans enfants via France Connect
+    Et que l'envoi d'un dossier à hubee échouera
+    Et que je clique sur "S'identifier avec FranceConnect"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
+    Quand je recharge la page
+    Alors la page contient "Une erreur est survenue"
+    Et la page ne contient pas "Réessayer l'envoi"
 
   Scénario: HubEE ne répond pas
     Sachant que j'ai un compte sur FranceConnect
@@ -40,6 +62,7 @@ Fonctionnalité: Gestion des erreurs API
     Et le lien "Guide CAF : Télécharger une attestation depuis Mon Compte (PDF, 309 Ko)" mène à "https://www.caf.fr/sites/default/files/medias/cnaf/Aides_et_demarches/Mes-demarches/Fiches-pratiques/Telecharger-une-attestation-dans-Mon-Compte.pdf"
     Et la page contient "Votre attestation MSA sur le site de la MSA."
     Et la page ne contient pas "Un rapport d'erreur a été transmis"
+    Et la page ne contient pas "Réessayer l'envoi"
 
   Scénario: Après un quotient familial introuvable, la personne suivante ne voit pas le nom du parent
     Sachant que j'ai un compte sur FranceConnect

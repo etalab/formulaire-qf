@@ -186,6 +186,20 @@ Fonctionnalité: Transmettre mes informations
     Alors la page contient "Vos informations ont bien été transmises à Majastres (04)"
     Et hubee n'a reçu aucun fichier contenant "DOSSIER-MAJASTRES"
 
+  Scénario: Après un envoi échoué depuis le portail, réessayer transmet le dossier du portail
+    Et que j'arrive sur le formulaire depuis le portail de ma collectivité
+    Et que j'ai un quotient familial MSA avec des enfants via France Connect
+    Et que hubee ne répond pas
+    Et que je clique sur "S'identifier avec FranceConnect"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
+    Et que hubee peut recevoir un dossier
+    Quand je clique sur "Réessayer l'envoi"
+    Et que je clique sur "S'identifier avec FranceConnect"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
+    Alors la page contient "Vos informations ont bien été transmises à Majastres (04)"
+    Et la page contient "Retourner sur le site de ma collectivité"
+    Et hubee a reçu un fichier contenant "DOSSIER-MAJASTRES"
+
   Scénario: Le dossier et le lien de retour du portail restent après être revenu sur la page de la collectivité
     Et que j'arrive sur le formulaire depuis le portail de ma collectivité
     Quand je me rend sur la page de "Majastres"

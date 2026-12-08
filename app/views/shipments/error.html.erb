@@ -2,5 +2,12 @@
 
 <div class="fr-col-md-8">
   <h2><%= t('errors.title') %></h2>
+  <% retry_path = flash[:error]&.dig(:retry_path) %>
+  <% if retry_path %>
+    <p class="fr-mb-3w"><%= t('.retry.text') %></p>
+    <ul class="fr-btns-group fr-btns-group--inline-md fr-btns-group--icon-right">
+      <li><%= link_to t('.retry.button'), retry_path, class: "fr-btn fr-icon-arrow-right-line" %></li>
+    </ul>
+  <% end %>
   <%= render partial: "collectivities/alternatives" %>
 </div>

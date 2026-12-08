@@ -170,6 +170,9 @@ fr:
           title: "Mon quotient familial %{provider} du mois de %{month} %{year}"
     error:
       browser_title: Échec de la démarche
+      retry:
+        text: "Ce problème est peut-être passager. Réessayez dans quelques minutes : vous vous identifierez de nouveau avec FranceConnect, puis vous transmettrez vos données."
+        button: Réessayer l'envoi
     qf_v2_error:
       title: La récupération de votre quotient familial via FranceConnect n'a pas fonctionné
       text: |
