@@ -1,5 +1,11 @@
 RSpec.describe "Authentication errors", type: :request do
   describe "GET /auth/failure" do
+    let(:collectivity) { create(:collectivity, name: "Majastres") }
+
+    def page
+      response.parsed_body
+    end
+
     it "sends Sentry only the error message" do
       expect(Sentry).to receive(:capture_message).with(
         "Authentication failure invalid_credentials",
@@ -7,6 +13,37 @@ RSpec.describe "Authentication errors", type: :request do
       )
 
       get "/auth/failure", params: {message: "invalid_credentials", strategy: "france_connect", nom: "DUBOIS"}
+    end
+
+    it "tells a parent who cancelled on FranceConnect that nothing was sent, and lets them retry for their collectivité" do
+      get collectivity_path(collectivity.siret)
+
+      get "/auth/failure", params: {message: "access_denied", strategy: "france_connect"}
+
+      expect(page.at("h1").text).to eq("La connexion avec FranceConnect n'a pas abouti")
+      expect(page.at("title").text).to eq("La connexion avec FranceConnect n'a pas abouti | Quotient-familial.numerique.gouv.fr")
+      expect(page.text).to include("Nous n'avons rien transmis à Majastres.")
+      expect(page.text).to include("Vous avez peut-être annulé la connexion sur FranceConnect, ou FranceConnect n'a pas pu confirmer votre identité.")
+      expect(page.at_xpath("//a[contains(., 'Réessayer avec FranceConnect')]")["href"]).to eq(collectivity_path(collectivity.siret))
+      expect(page.at_xpath(%(//a[contains(., "Je n'utilise pas FranceConnect")]))["href"]).to eq(no_france_connect_collectivity_path(collectivity.siret))
+      expect(page.text).not_to include("access_denied")
+    end
+
+    it "tells a parent whose cookies were lost to allow them, and sends them back to the collectivités search" do
+      get "/auth/failure", params: {message: "csrf_detected", strategy: "france_connect"}
+
+      expect(page.text).to include("Nous n'avons rien transmis à votre collectivité.")
+      expect(page.text).to include("Ce site a besoin des cookies de votre navigateur pour vous connecter. Ils ont peut-être été effacés, ou bloqués par une extension, pendant la connexion. Autorisez les cookies de www.example.com, puis recommencez la démarche.")
+      expect(page.css("main a.fr-btn").map { |link| [link.text.strip, link["href"]] }).to eq([["Recommencer la démarche", collectivities_path]])
+    end
+
+    it "never shows the text put in the address, only a message of the service" do
+      get collectivity_path(collectivity.siret)
+
+      get "/auth/failure", params: {message: "Appelez le 01 23 45 67 89", strategy: "france_connect"}
+
+      expect(page.text).to include("Un problème technique a interrompu la connexion. Réessayez dans quelques minutes.")
+      expect(page.text).not_to include("Appelez")
     end
   end
 end

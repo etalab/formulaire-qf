@@ -1,8 +1,11 @@
 class ErrorsController < ApplicationController
-  def auth_failure
-    @message = params[:message]
+  AUTH_FAILURE_REASONS = %w[access_denied csrf_detected].freeze
 
-    Sentry.capture_message("Authentication failure #{@message}", extra: {message: @message})
+  def auth_failure
+    message = params[:message]
+    @reason = AUTH_FAILURE_REASONS.include?(message) ? message : "other"
+
+    Sentry.capture_message("Authentication failure #{message}", extra: {message:})
   end
 
   def show

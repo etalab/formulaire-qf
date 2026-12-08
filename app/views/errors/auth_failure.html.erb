@@ -1,16 +1,24 @@
-<h1>Erreur d'authentification</h1>
+<% collectivity = Current.collectivity if Current.collectivity.persisted? %>
 
-<% if @message == 'csrf_detected' %>
-  <p><strong>Erreur:</strong>  CSRF (Cross-Site Request Forgery) detected</p>
+<div class="fr-my-7w fr-mt-md-10w fr-mb-md-10w fr-grid-row">
+  <div class="fr-col-12 fr-col-md-8">
+    <h1><%= t(".title") %></h1>
+    <p class="fr-text--lead fr-mb-3w"><%= t(".lead_html", collectivity: collectivity ? tag.strong(collectivity.name) : t(".your_collectivity")) %></p>
+    <p class="fr-mb-5w"><%= t(".#{@reason}_html", host: request.host) %></p>
 
-  <div class="fr-alert fr-alert--info fr-col-lg-8">
-      <h2 class="fr-alert__title">Ce site a besoin des cookies de votre navigateur pour fonctionner</h2>
-      <p>Cette erreur peut arriver si vous avez vidé les cookies de <strong><%= request.host %></strong> pendant votre processus d'authentification. Veuillez désactiver les extensions qui peuvent interférer avec les cookies pour le bon fonctionnement du site.</p>
+    <ul class="fr-btns-group fr-btns-group--inline-md fr-btns-group--icon-right">
+      <% if collectivity %>
+        <li>
+          <%= link_to t(".retry"), collectivity_path(collectivity.siret), class: "fr-btn fr-icon-arrow-right-line" %>
+        </li>
+        <li>
+          <%= link_to t(".no_france_connect"), no_france_connect_collectivity_path(collectivity.siret), class: "fr-btn fr-btn--secondary" %>
+        </li>
+      <% else %>
+        <li>
+          <%= link_to t(".restart"), collectivities_path, class: "fr-btn fr-icon-arrow-right-line" %>
+        </li>
+      <% end %>
+    </ul>
   </div>
-  
-<% else %>
-  <p><strong>Error:</strong> <%= @message %></p>
-<% end %>
-
-<br />
-<a href="/">Retour à la page d'accueil</a>
+</div>
