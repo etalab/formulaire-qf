@@ -38,7 +38,7 @@ class ShipmentsController < ApplicationController
         title: t(".hubee_error.title"),
         text: t(".hubee_error.text", collectivity: @collectivity.display_name),
         report_sent: true,
-        retry_path: collectivity_path(@collectivity.siret),
+        retry_path: collectivity_path(@collectivity.siret, {external_id: Current.external_id, redirect_uri: Current.redirect_uri}.compact),
       }
       redirect_to collectivity_shipment_error_path(@collectivity.siret)
     end
