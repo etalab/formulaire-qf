@@ -30,6 +30,10 @@ Alors("la page ne contient pas {string}") do |content|
   expect(page).to have_no_content(content)
 end
 
+Alors("le texte {string} précède le bouton {string}") do |text, button|
+  expect(page).to have_xpath(XPath.descendant[XPath.string.n.equals(text)].axis(:following, :button)[XPath.string.n.equals(button)])
+end
+
 Alors("le lien {string} mène à {string}") do |label, href|
   expect(page).to have_link(href: href, exact_text: label)
 end

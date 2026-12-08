@@ -33,6 +33,11 @@ Fonctionnalité: Transmettre mes informations
     Et la page contient "Allocataires : DUBOIS ANGELA, née le 24/08/1962"
     Et la page contient "Enfants : Aucun"
   
+  Scénario: Je lis ce qui va se passer avant de transmettre mes données
+    Et que j'ai un quotient familial MSA avec des enfants via France Connect
+    Quand je clique sur "S'identifier avec FranceConnect"
+    Alors le texte "Ce qui va se passer" précède le bouton "Transmettre mes données à Majastres (04)"
+
   Scénario: Je transmet mes données
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
