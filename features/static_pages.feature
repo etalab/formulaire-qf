@@ -7,6 +7,11 @@ Fonctionnalité: Consulter les pages statiques
   Scénario: Je me rends sur la FAQ
     Et que je clique sur "Aide et FAQ"
     Alors la page contient "Aide et Foire aux questions du formulaire national de transmission du quotient familial"
+    Et le titre de l'onglet contient "Aide et Foire aux questions"
+
+  Scénario: Je me rends sur la déclaration d'accessibilité
+    Et que je clique sur "Accessibilité"
+    Alors le titre de l'onglet contient "Déclaration d’accessibilité"
 
   Scénario: Je me rends sur les CGU usagers
     Et que je clique sur "Conditions Générales d'Utilisation - Usagers"

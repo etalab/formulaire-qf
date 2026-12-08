@@ -28,7 +28,7 @@ fr:
 
   home:
     faq:
-      browser_title: Fonctionnement du service
+      browser_title: Aide et Foire aux questions
       banner:
         text: <span class="title-highlight"><strong>Aide</span> et <span class="title-highlight">Foire aux questions</strong></span> du formulaire national de transmission du quotient familial
     index:
@@ -61,6 +61,8 @@ fr:
       browser_title: CGU des usagers
     cgu_administrations:
       browser_title: CGU des administrations
+    accessibilite:
+      browser_title: Déclaration d’accessibilité
     statistics:
       browser_title: Statistiques
       collectivities_in_service:
