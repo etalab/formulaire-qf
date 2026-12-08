@@ -192,6 +192,17 @@ fr:
     no_data: Aucune donnée
     pivot_identity:
       missing_birthdate: (Date de naissance manquante)
+    auth_failure:
+      browser_title: La connexion avec FranceConnect n'a pas abouti
+      title: La connexion avec FranceConnect n'a pas abouti
+      lead_html: Nous n'avons rien transmis à %{collectivity}.
+      your_collectivity: votre collectivité
+      access_denied_html: Vous avez peut-être annulé la connexion sur FranceConnect, ou FranceConnect n'a pas pu confirmer votre identité.
+      csrf_detected_html: Ce site a besoin des cookies de votre navigateur pour vous connecter. Ils ont peut-être été effacés, ou bloqués par une extension, pendant la connexion. Autorisez les cookies de <strong>%{host}</strong>, puis recommencez la démarche.
+      other_html: Un problème technique a interrompu la connexion. Réessayez dans quelques minutes.
+      retry: Réessayer avec FranceConnect
+      no_france_connect: Je n'utilise pas FranceConnect
+      restart: Recommencer la démarche
     show:
       your_collectivity: votre collectivité
       error_code: "Code de l'erreur : %{status}"
