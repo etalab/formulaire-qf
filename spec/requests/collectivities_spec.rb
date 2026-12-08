@@ -43,3 +43,17 @@ describe "A collectivité address with a page name in place of the SIRET" do
     expect(response.body).to include("Collectivité non trouvée")
   end
 end
+
+describe "Address named after a collectivité's QR code file" do
+  let(:collectivity) { create(:collectivity, name: "Aiffres") }
+
+  %w[jpg png].each do |extension|
+    it "opens the collectivité page from QRCode_<siret>.#{extension}" do
+      get "/collectivites/QRCode_#{collectivity.siret}.#{extension}"
+
+      expect(response).to redirect_to("/collectivites/#{collectivity.siret}")
+      follow_redirect!
+      expect(response.body).to include("Aiffres")
+    end
+  end
+end
