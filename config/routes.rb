@@ -34,6 +34,7 @@ Rails.application.routes.draw do
   get "faq", to: "home#faq"
   get "stats", to: "home#statistics"
   get "/collectivites/:page", to: redirect("/collectivites"), constraints: {page: /me_connecter|sans_france_connect|envoyer_mes_donnees|erreur/}
+  get "/collectivites/QRCode_:siret(.:format)", to: redirect("/collectivites/%{siret}"), constraints: {siret: /\d{14}/}
   get "/collectivites/:id", to: "collectivities#show", as: :simple_collectivity
 
   root "home#index"
