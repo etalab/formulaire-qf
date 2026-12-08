@@ -6,6 +6,10 @@ Quand("je me rends sur la page d'accueil") do
   visit "/"
 end
 
+Quand("je recharge la page") do
+  visit current_url
+end
+
 Quand("je me rends sur la page d'erreur d'authentification avec un CSRF detecté") do
   visit "/auth/failure?message=csrf_detected&strategy=france_connect"
 end
