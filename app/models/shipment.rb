@@ -36,9 +36,11 @@ class Shipment < ApplicationRecord
   end
 
   def update_hubee_status!(status)
-    self.hubee_status = status.downcase
-    self.hubee_folder_id = nil if final?
-    save!
+    update!(hubee_status: status.downcase)
+  end
+
+  def final?
+    done? || refused?
   end
 
   def affect_reference
@@ -50,11 +52,5 @@ class Shipment < ApplicationRecord
     else
       self.reference = reference
     end
-  end
-
-  private
-
-  def final?
-    done? || refused?
   end
 end

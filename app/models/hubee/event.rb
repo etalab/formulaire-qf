@@ -31,6 +31,11 @@ module HubEE
       status == "SENT"
     end
 
+    def stale?
+      created_at = @event["createDateTime"]
+      created_at.blank? || Time.zone.parse(created_at) <= 24.hours.ago
+    end
+
     def status
       @event["status"]
     end

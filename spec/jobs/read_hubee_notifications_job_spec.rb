@@ -34,4 +34,59 @@ RSpec.describe ReadHubEENotificationsJob, type: :job do
       end
     end
   end
+
+  describe "when HubEE refuses to close the case of one notification" do
+    subject(:job) { described_class.perform_now(items_count:) }
+
+    let(:hubee) { "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1" }
+    let(:collectivity) { create(:collectivity) }
+    let(:items_count) { 2 }
+
+    before do
+      stub_hubee_token
+      stub_request(:get, "#{hubee}/notifications")
+        .with(query: hash_including("maxResult"))
+        .to_return(status: 200, body: %w[refused accepted].map { |name| {"id" => "#{name}_notification", "caseId" => "#{name}_case", "eventId" => "#{name}_event", "processCode" => "FormulaireQF"} }.to_json)
+
+      %w[refused accepted].each do |name|
+        create(:shipment, collectivity:, hubee_case_id: "#{name}_case", hubee_folder_id: "#{name}_folder", hubee_status: :sent)
+        stub_request(:get, "#{hubee}/cases/#{name}_case/events/#{name}_event")
+          .to_return(status: 200, body: {"actionType" => "STATUS_UPDATE", "caseCurrentStatus" => "SI_RECEIVED", "caseNewStatus" => "DONE", "createDateTime" => 1.hour.ago.iso8601(3), "status" => "SENT"}.to_json)
+        stub_request(:patch, "#{hubee}/cases/#{name}_case/events/#{name}_event").to_return(status: 204, body: "")
+        stub_request(:patch, "#{hubee}/folders/#{name}_folder").to_return(status: 204, body: "")
+        stub_request(:delete, "#{hubee}/notifications/#{name}_notification").to_return(status: 204, body: "")
+      end
+
+      stub_request(:post, "#{hubee}/cases/refused_case/events").to_return(status: 400, body: {"errors" => ["refused"]}.to_json)
+      stub_request(:post, "#{hubee}/cases/accepted_case/events").to_return(status: 201, body: {"id" => "closed_event"}.to_json)
+    end
+
+    it "closes the next notification's shipment and deletes that notification in the same run" do
+      job
+
+      expect(Shipment.find_by(hubee_case_id: "accepted_case")).to have_attributes(hubee_status: "done", hubee_folder_id: nil)
+      expect(a_request(:delete, "#{hubee}/notifications/accepted_notification")).to have_been_made.once
+      expect(a_request(:delete, "#{hubee}/notifications/refused_notification")).not_to have_been_made
+    end
+
+    it "fails, so the job is retried for the refused close" do
+      expect { job }.to have_enqueued_job(described_class).with(items_count: 2)
+    end
+
+    it "does not read the next page: the retry reads the queue again from its head" do
+      expect { job }.not_to have_enqueued_job(described_class).with(no_args)
+    end
+
+    context "when HubEE does not answer the first close" do
+      before do
+        stub_request(:post, "#{hubee}/cases/refused_case/events").to_timeout
+      end
+
+      it "stops the run at once" do
+        job
+
+        expect(a_request(:get, "#{hubee}/cases/accepted_case/events/accepted_event")).not_to have_been_made
+      end
+    end
+  end
 end

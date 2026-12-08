@@ -8,9 +8,10 @@ class ProcessHubEENotification < BaseInteractor
 
     return unless event.sent? && event.status_update?
 
-    if event.processable? && !shipment&.closed?
-      close_case if event.final_status?
-      shipment&.update_hubee_status!(event.case_new_status)
+    if event.final_status?
+      close unless shipment&.closed?
+    elsif event.processable?
+      shipment&.update_hubee_status!(event.case_new_status) unless shipment&.final?
     end
 
     session.update_event(id: notification.event_id, case_id: notification.case_id)
@@ -24,14 +25,57 @@ class ProcessHubEENotification < BaseInteractor
 
   private
 
+  def close
+    close_case unless shipment&.final?
+    shipment&.update_hubee_status!(event.case_new_status)
+    close_folder
+  rescue HubEE::Api::Refused => refusal
+    raise unless event.stale?
+
+    give_up(refusal)
+  end
+
+  def give_up(refusal)
+    folder_id = shipment&.hubee_folder_id
+    left_open = if shipment&.final?
+      %w[folder]
+    elsif last_try_to_close_folder
+      %w[case]
+    else
+      %w[case folder]
+    end
+
+    Sentry.capture_message(
+      "HubEE still refuses to close the #{left_open.join(" and ")} of a shipment 24 h after its final status: close it by hand in HubEE",
+      fingerprint: ["hubee-close-given-up", shipment&.id || notification.case_id],
+      extra: {reference: shipment&.reference, case_id: notification.case_id, folder_id:, hubee_code: refusal.code}
+    )
+    shipment&.update_hubee_status!(event.case_new_status)
+    shipment&.update!(hubee_folder_id: nil)
+  end
+
+  def last_try_to_close_folder
+    close_folder
+    true
+  rescue HubEE::Api::Refused
+    false
+  end
+
   def close_case
-    session.close(case_id: notification.case_id, current_status: event.case_current_status, folder_id: shipment&.hubee_folder_id)
+    session.close_case(case_id: notification.case_id, current_status: event.case_current_status)
     return if shipment
 
     Sentry.capture_message(
       "No shipment found for case_id: #{notification.case_id}, cannot delete folder.",
       fingerprint: ["hubee-notification-without-shipment", notification.case_id]
     )
+  end
+
+  def close_folder
+    return if shipment&.hubee_folder_id.blank?
+
+    session.close_folder(folder_id: shipment.hubee_folder_id)
+    shipment.update!(hubee_folder_id: nil)
   end
 
   def event
