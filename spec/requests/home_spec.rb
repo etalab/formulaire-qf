@@ -13,5 +13,14 @@ RSpec.describe "Information pages", type: :request do
       expect(address_links).not_to be_empty
       address_links.each { |link| expect(link["href"]).to eq("mailto:#{link.text[mail_address]}") }
     end
+
+    it "shows each link of #{path} as written, with no HTML entity in its text or its title" do
+      get path
+
+      links = response.parsed_body.css("a")
+      shown_texts = links.flat_map { |link| [link.text, link["title"]] }
+
+      expect(shown_texts.grep(/&#?\w+;/)).to be_empty
+    end
   end
 end
