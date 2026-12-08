@@ -290,7 +290,7 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
           "actionType" => "STATUS_UPDATE",
           "caseCurrentStatus" => "SI_RECEIVED",
           "caseNewStatus" => new_status,
-          "createDateTime" => event_created_at.iso8601(3),
+          "createDateTime" => event_created_at&.iso8601(3),
           "status" => "SENT",
         }.to_json)
       stub_request(:post, "#{hubee}/cases/case_uuid/events").to_return(status: 201, body: {"id" => "closed_event_uuid"}.to_json)
@@ -343,6 +343,185 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
         process
 
         expect(shipment.reload).to have_attributes(hubee_status: "done", hubee_folder_id: "folder_uuid")
+      end
+    end
+
+    describe "giving up a close HubEE refuses 24 h after the final status" do
+      let(:event_created_at) { 25.hours.ago }
+
+      before do
+        allow(Sentry).to receive(:capture_message)
+      end
+
+      def given_up_alert(left_open, fingerprint: ["hubee-close-given-up", shipment.id], extra: {reference: shipment.reference, case_id: "case_uuid", folder_id: "folder_uuid", hubee_code: 400})
+        have_received(:capture_message).with(
+          "HubEE still refuses to close the #{left_open} of a shipment 24 h after its final status: close it by hand in HubEE",
+          fingerprint:,
+          extra:
+        )
+      end
+
+      def any_given_up_alert
+        have_received(:capture_message).with(anything, hash_including(fingerprint: array_including("hubee-close-given-up")))
+      end
+
+      shared_examples "a given-up close" do
+        it "records the final status, erases the folder id, marks the event received and deletes the notification" do
+          process
+
+          expect(shipment.reload).to have_attributes(hubee_status: "done", hubee_folder_id: nil)
+          expect(a_request(:patch, "#{hubee}/cases/case_uuid/events/event_uuid").with(body: {"status" => "RECEIVED"})).to have_been_made.once
+          expect(notification_deletion).to have_been_made.once
+        end
+      end
+
+      context "when HubEE refuses the CLOSED event" do
+        before do
+          stub_request(:post, "#{hubee}/cases/case_uuid/events").to_return(status: 400, body: {"errors" => ["refused"]}.to_json)
+          stub_request(:patch, "#{hubee}/folders/folder_uuid").to_return(status: 204, body: "")
+        end
+
+        it_behaves_like "a given-up close"
+
+        it "still closes the folder once" do
+          process
+
+          expect(folder_close).to have_been_made.once
+        end
+
+        it "alerts once per shipment that its case stays open" do
+          process
+
+          expect(Sentry).to given_up_alert("case")
+        end
+
+        context "when HubEE refuses the folder close too" do
+          before do
+            stub_request(:patch, "#{hubee}/folders/folder_uuid").to_return(status: 400, body: {"errors" => ["refused"]}.to_json)
+          end
+
+          it_behaves_like "a given-up close"
+
+          it "alerts that the case and the folder stay open" do
+            process
+
+            expect(Sentry).to given_up_alert("case and folder")
+          end
+        end
+
+        context "when HubEE does not answer the folder close" do
+          before do
+            stub_request(:patch, "#{hubee}/folders/folder_uuid").to_timeout
+          end
+
+          it "fails with nothing written and no alert, so the next pass gives up again" do
+            expect { process }.to raise_error(HubEE::Api::Error)
+
+            expect(shipment.reload).to have_attributes(hubee_status: "sent", hubee_folder_id: "folder_uuid")
+            expect(notification_deletion).not_to have_been_made
+            expect(Sentry).not_to any_given_up_alert
+          end
+        end
+
+        context "when HubEE answers the folder close with a 503" do
+          before do
+            stub_request(:patch, "#{hubee}/folders/folder_uuid").to_return(status: 503, body: "<html>Service Unavailable</html>")
+          end
+
+          it "fails with nothing written and no alert, as HubEE is down, not refusing" do
+            expect { process }.to raise_error(HubEE::Api::Error)
+
+            expect(shipment.reload).to have_attributes(hubee_status: "sent", hubee_folder_id: "folder_uuid")
+            expect(Sentry).not_to any_given_up_alert
+          end
+        end
+
+        context "when the event has no creation date" do
+          let(:event_created_at) { nil }
+
+          it_behaves_like "a given-up close"
+        end
+
+        context "when there is no shipment for the case" do
+          let!(:shipment) { nil }
+
+          it "alerts once per case that it stays open, and deletes the notification" do
+            process
+
+            expect(Sentry).to given_up_alert("case", fingerprint: ["hubee-close-given-up", "case_uuid"], extra: {reference: nil, case_id: "case_uuid", folder_id: nil, hubee_code: 400})
+            expect(notification_deletion).to have_been_made.once
+          end
+        end
+      end
+
+      context "when HubEE refuses the folder close" do
+        before do
+          stub_request(:patch, "#{hubee}/folders/folder_uuid").to_return(status: 400, body: {"errors" => ["refused"]}.to_json)
+        end
+
+        it_behaves_like "a given-up close"
+
+        it "alerts once per shipment that its folder stays open" do
+          process
+
+          expect(Sentry).to given_up_alert("folder")
+        end
+      end
+
+      context "when HubEE answers the folder close of a final shipment with a 429" do
+        let!(:shipment) { create(:shipment, hubee_case_id: "case_uuid", hubee_folder_id: "folder_uuid", hubee_status: :done) }
+
+        before do
+          stub_request(:patch, "#{hubee}/folders/folder_uuid").to_return(status: 429, body: {"errors" => ["too many requests"]}.to_json)
+        end
+
+        it "fails, so the close is retried, with the folder id kept and no alert" do
+          expect { process }.to raise_error(HubEE::Api::Error)
+
+          expect(shipment.reload).to have_attributes(hubee_status: "done", hubee_folder_id: "folder_uuid")
+          expect(Sentry).not_to any_given_up_alert
+        end
+      end
+
+      context "when the final status is 23 h old" do
+        let(:event_created_at) { 23.hours.ago }
+
+        before do
+          stub_request(:post, "#{hubee}/cases/case_uuid/events").to_return(status: 400, body: {"errors" => ["refused"]}.to_json)
+        end
+
+        it "fails, so the close is retried, with no alert" do
+          expect { process }.to raise_error(HubEE::Api::Refused)
+
+          expect(shipment.reload).to have_attributes(hubee_status: "sent", hubee_folder_id: "folder_uuid")
+          expect(Sentry).not_to any_given_up_alert
+        end
+      end
+
+      context "when HubEE does not answer the CLOSED event" do
+        before do
+          stub_request(:post, "#{hubee}/cases/case_uuid/events").to_timeout
+        end
+
+        it "fails, so the close is retried, with nothing written and no alert" do
+          expect { process }.to raise_error(HubEE::Api::Error)
+
+          expect(shipment.reload).to have_attributes(hubee_status: "sent", hubee_folder_id: "folder_uuid")
+          expect(Sentry).not_to any_given_up_alert
+        end
+      end
+
+      context "when HubEE answers the CLOSED event with a 503" do
+        before do
+          stub_request(:post, "#{hubee}/cases/case_uuid/events").to_return(status: 503, body: "<html>Service Unavailable</html>")
+        end
+
+        it "fails, so the close is retried, with nothing written and no alert" do
+          expect { process }.to raise_error(HubEE::Api::Error)
+
+          expect(shipment.reload).to have_attributes(hubee_status: "sent", hubee_folder_id: "folder_uuid")
+          expect(Sentry).not_to any_given_up_alert
+        end
       end
     end
   end
