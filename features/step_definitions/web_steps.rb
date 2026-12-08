@@ -31,7 +31,7 @@ Alors("la page ne contient pas {string}") do |content|
 end
 
 Alors("le lien {string} mène à {string}") do |label, href|
-  expect(page).to have_link(label, href: href)
+  expect(page).to have_link(href: href, exact_text: label)
 end
 
 Quand(/je clique sur (le (?:dernier|premier) )?"([^"]+)"\s*$/) do |position, label|
