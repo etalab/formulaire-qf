@@ -3,7 +3,7 @@ describe SetupCurrentData, type: :interactor do
     subject(:call) { described_class.call(session: session, params: params) }
 
     let(:collectivity) { create(:collectivity) }
-    let(:session) { {"portals" => {collectivity.siret => {"external_id" => "12345", "redirect_uri" => "https://real_uri"}}, "quotient_familial" => {collectivity.siret => {"quotient_familial" => 2550}}} }
+    let(:session) { {"portals" => {collectivity.siret => {"external_id" => "12345", "redirect_uri" => "https://parents.logiciel-enfance.fr/majastres"}}, "quotient_familial" => {collectivity.siret => {"quotient_familial" => 2550}}} }
     let(:params) { {collectivity_id: collectivity.siret} }
 
     before do
@@ -37,19 +37,35 @@ describe SetupCurrentData, type: :interactor do
     end
 
     it "sets up the current redirect uri" do
-      expect { call }.to change { Current.redirect_uri }.from(nil).to("https://real_uri")
+      expect { call }.to change { Current.redirect_uri }.from(nil).to("https://parents.logiciel-enfance.fr/majastres")
     end
 
     context "with an http return address" do
-      let(:session) { {"portals" => {collectivity.siret => {"redirect_uri" => "http://site.example"}}} }
+      let(:session) { {"portals" => {collectivity.siret => {"redirect_uri" => "http://app.monespacecitoyen.fr/accueil"}}} }
 
       it "keeps it as the current redirect uri" do
-        expect { call }.to change { Current.redirect_uri }.from(nil).to("http://site.example")
+        expect { call }.to change { Current.redirect_uri }.from(nil).to("http://app.monespacecitoyen.fr/accueil")
+      end
+    end
+
+    context "with a family portal host written in capitals" do
+      let(:session) { {"portals" => {collectivity.siret => {"redirect_uri" => "https://APP.MonEspaceFamille.fr/accueil"}}} }
+
+      it "keeps it as the current redirect uri" do
+        expect { call }.to change { Current.redirect_uri }.from(nil).to("https://APP.MonEspaceFamille.fr/accueil")
+      end
+    end
+
+    context "with a return address that names a family portal before its real host" do
+      let(:session) { {"portals" => {collectivity.siret => {"redirect_uri" => "https://app.monespacefamille.fr@exemple.com"}}} }
+
+      it "leaves the current redirect uri empty" do
+        expect { call }.not_to change { Current.redirect_uri }.from(nil)
       end
     end
 
     context "with a javascript return address" do
-      let(:session) { {"portals" => {collectivity.siret => {"redirect_uri" => "javascript:alert(1)"}}} }
+      let(:session) { {"portals" => {collectivity.siret => {"redirect_uri" => "javascript://app.monespacefamille.fr/%0aalert(1)"}}} }
 
       it "leaves the current redirect uri empty" do
         expect { call }.not_to change { Current.redirect_uri }.from(nil)
@@ -69,7 +85,7 @@ describe SetupCurrentData, type: :interactor do
     end
 
     context "when only another collectivity's portal passed values" do
-      let(:session) { {"portals" => {"21040107100019" => {"external_id" => "12345", "redirect_uri" => "https://real_uri"}}} }
+      let(:session) { {"portals" => {"21040107100019" => {"external_id" => "12345", "redirect_uri" => "https://parents.logiciel-enfance.fr/majastres"}}} }
 
       it "leaves the current external id empty" do
         call

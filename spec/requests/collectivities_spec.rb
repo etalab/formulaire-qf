@@ -8,16 +8,20 @@ describe "Return address from a collectivité portal" do
     response.body
   end
 
-  it "keeps the button towards an https portal" do
-    expect(confirmation_page_after_portal_entry("https://site.example")).to include('href="https://site.example"', "Retourner sur le site de ma collectivité")
+  it "keeps the button towards an https family portal" do
+    expect(confirmation_page_after_portal_entry("https://app.monespacefamille.fr/accueil")).to include('href="https://app.monespacefamille.fr/accueil"', "Retourner sur le site de ma collectivité")
   end
 
-  it "keeps the button towards an http portal" do
-    expect(confirmation_page_after_portal_entry("http://site.example")).to include('href="http://site.example"', "Retourner sur le site de ma collectivité")
+  it "keeps the button towards an http family portal" do
+    expect(confirmation_page_after_portal_entry("http://parents.logiciel-enfance.fr/accueil")).to include('href="http://parents.logiciel-enfance.fr/accueil"', "Retourner sur le site de ma collectivité")
+  end
+
+  it "drops a return address off the family portals and its button" do
+    expect(confirmation_page_after_portal_entry("https://exemple.com")).not_to include("exemple.com", "Retourner sur le site de ma collectivité")
   end
 
   it "drops a javascript return address and its button" do
-    expect(confirmation_page_after_portal_entry("javascript:alert(1)")).not_to include("javascript:", "Retourner sur le site de ma collectivité")
+    expect(confirmation_page_after_portal_entry("javascript://app.monespacefamille.fr/%0aalert(1)")).not_to include("javascript:", "Retourner sur le site de ma collectivité")
   end
 
   it "drops a return address that is not a URL and its button" do

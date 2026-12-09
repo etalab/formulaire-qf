@@ -18,7 +18,8 @@ class SetupCurrentData < BaseInteractor
 
   def redirect_uri
     value = portal["redirect_uri"]
-    value if %w[http https].include?(URI.parse(value.to_s).scheme)
+    uri = URI.parse(value.to_s)
+    value if uri.is_a?(URI::HTTP) && Settings.portal_hosts.include?(uri.host&.downcase)
   rescue URI::InvalidURIError
     nil
   end
