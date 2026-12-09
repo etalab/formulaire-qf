@@ -200,6 +200,20 @@ Fonctionnalité: Transmettre mes informations
     Et la page contient "Retourner sur le site de ma collectivité"
     Et hubee a reçu un fichier contenant "DOSSIER-MAJASTRES"
 
+  Scénario: Une adresse de retour hors des portails famille ne donne pas de bouton de retour, même après un envoi échoué
+    Et que j'arrive sur le formulaire depuis le portail de ma collectivité avec l'adresse de retour "https://exemple.com"
+    Et que j'ai un quotient familial MSA avec des enfants via France Connect
+    Et que hubee ne répond pas
+    Et que je clique sur "S'identifier avec FranceConnect"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
+    Et que hubee peut recevoir un dossier
+    Quand je clique sur "Réessayer l'envoi"
+    Et que je clique sur "S'identifier avec FranceConnect"
+    Et que je clique sur "Transmettre mes données à Majastres (04)"
+    Alors la page contient "Vos informations ont bien été transmises à Majastres (04)"
+    Et la page ne contient pas "Retourner sur le site de ma collectivité"
+    Et hubee a reçu un fichier contenant "DOSSIER-MAJASTRES"
+
   Scénario: Le dossier et le lien de retour du portail restent après être revenu sur la page de la collectivité
     Et que j'arrive sur le formulaire depuis le portail de ma collectivité
     Quand je me rend sur la page de "Majastres"
@@ -217,7 +231,7 @@ Fonctionnalité: Transmettre mes informations
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
     Et que je clique sur "Transmettre mes données à Majastres (04)"
-    Alors le lien "Retourner sur le site de ma collectivité" mène à "http://real_uri"
+    Alors le lien "Retourner sur le site de ma collectivité" mène à "https://parents.logiciel-enfance.fr/majastres"
     Et hubee a reçu un fichier contenant "DOSSIER-MAJASTRES"
 
   Scénario: Un dossier et un lien de retour vides n'effacent pas ceux du portail
@@ -226,5 +240,5 @@ Fonctionnalité: Transmettre mes informations
     Et que j'ai un quotient familial MSA avec des enfants via France Connect
     Et que je clique sur "S'identifier avec FranceConnect"
     Et que je clique sur "Transmettre mes données à Majastres (04)"
-    Alors le lien "Retourner sur le site de ma collectivité" mène à "http://real_uri"
+    Alors le lien "Retourner sur le site de ma collectivité" mène à "https://parents.logiciel-enfance.fr/majastres"
     Et hubee a reçu un fichier contenant "DOSSIER-MAJASTRES"

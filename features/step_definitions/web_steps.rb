@@ -15,7 +15,11 @@ Quand("je me rends sur la page d'erreur d'authentification avec un CSRF detecté
 end
 
 Sachantque("j'arrive sur le formulaire depuis le portail de ma collectivité") do
-  visit "/collectivites/21040107100019/me_connecter?external_id=DOSSIER-MAJASTRES&redirect_uri=http://real_uri"
+  visit "/collectivites/21040107100019/me_connecter?external_id=DOSSIER-MAJASTRES&redirect_uri=https://parents.logiciel-enfance.fr/majastres"
+end
+
+Sachantque("j'arrive sur le formulaire depuis le portail de ma collectivité avec l'adresse de retour {string}") do |redirect_uri|
+  visit "/collectivites/21040107100019/me_connecter?#{{external_id: "DOSSIER-MAJASTRES", redirect_uri: redirect_uri}.to_query}"
 end
 
 Sachantque("j'arrive sur le formulaire depuis le portail de ma collectivité sans dossier ni lien de retour") do
@@ -23,7 +27,7 @@ Sachantque("j'arrive sur le formulaire depuis le portail de ma collectivité san
 end
 
 Sachantque("j'arrive sur le formulaire depuis le portail de Verifville") do
-  visit "/collectivites/21130055300016/me_connecter?external_id=DOSSIER-VERIFVILLE&redirect_uri=http://verifville.example"
+  visit "/collectivites/21130055300016/me_connecter?external_id=DOSSIER-VERIFVILLE&redirect_uri=https://app.monespacefamille.fr/verifville"
 end
 
 Alors("la page contient {string}") do |content|
