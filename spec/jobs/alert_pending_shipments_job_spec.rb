@@ -14,14 +14,20 @@ RSpec.describe AlertPendingShipmentsJob, type: :job do
       allow(Sentry).to receive(:capture_message) { |message, fingerprint:| alerts << [message, fingerprint] }
     end
 
+    def receive_status(shipment, at:, status: "SI_RECEIVED")
+      Timecop.freeze(at) { shipment.update_hubee_status!(status) }
+    end
+
     context "with collectivités that have a shipment pending for more than 30 days" do
       let(:silent) { create(:collectivity, name: "CC du Clunisois", siret: "20004105000010") }
 
       it "names a collectivité that got no status for 30 days, and not one that got a status 10 days ago" do
         silent.update!(last_status_at: Time.zone.local(2026, 11, 7, 12))
-        create(:shipment, collectivity: silent, created_at: 31.days.ago)
+        create(:shipment, collectivity: silent, created_at: Time.zone.local(2026, 11, 7, 18))
+        create(:shipment, collectivity: silent, created_at: 8.days.ago)
         talking = create(:collectivity, siret: "21350238800019", last_status_at: 10.days.ago)
         create(:shipment, collectivity: talking, created_at: 31.days.ago)
+        create(:shipment, collectivity: talking, created_at: 8.days.ago)
 
         job
 
@@ -46,6 +52,7 @@ RSpec.describe AlertPendingShipmentsJob, type: :job do
         answered = create(:shipment, collectivity: silent)
         answered.update_hubee_status!("SI_RECEIVED")
         create(:shipment, collectivity: silent, created_at: 1.minute.from_now)
+        create(:shipment, collectivity: silent, created_at: 2.days.from_now)
 
         Timecop.freeze(Time.zone.local(2027, 1, 8, 8)) { described_class.perform_now }
 
@@ -53,6 +60,105 @@ RSpec.describe AlertPendingShipmentsJob, type: :job do
           ["hubee-collectivity-without-status", silent.id.to_s, ""],
           ["hubee-collectivity-without-status", silent.id.to_s, "2026-12-08 08:00:00 +0100"],
         ])
+      end
+
+      it "leaves out a collectivité whose old pending shipment was followed only by shipments that got a status, as it answers its files" do
+        create(:shipment, collectivity: silent, created_at: 60.days.ago)
+        receive_status(create(:shipment, collectivity: silent, created_at: 50.days.ago), at: 45.days.ago)
+
+        job
+
+        expect(alerts).to be_empty
+      end
+
+      it "leaves out a collectivité whose old pending shipment is its last one, after shipments that got a status, as no file came to answer since" do
+        receive_status(create(:shipment, collectivity: silent, created_at: 70.days.ago), at: 65.days.ago)
+        create(:shipment, collectivity: silent, created_at: 60.days.ago)
+
+        job
+
+        expect(alerts).to be_empty
+      end
+
+      it "leaves out a collectivité whose old pending shipment is its last one, even when another collectivité has an older pending shipment" do
+        receive_status(create(:shipment, collectivity: silent, created_at: 70.days.ago), at: 65.days.ago)
+        create(:shipment, collectivity: silent, created_at: 60.days.ago)
+        create(:shipment, collectivity: create(:collectivity, siret: "21350238800019", last_status_at: 10.days.ago), created_at: 62.days.ago)
+
+        job
+
+        expect(alerts).to be_empty
+      end
+
+      it "leaves out a collectivité whose old pending shipment is its last one, once the purge deleted the shipments it answered" do
+        receive_status(create(:shipment, collectivity: silent, created_at: 100.days.ago), at: 85.days.ago)
+        create(:shipment, collectivity: silent, created_at: 60.days.ago)
+        PurgeExpiredShipmentsJob.perform_now
+
+        job
+
+        expect(alerts).to be_empty
+      end
+
+      it "names a collectivité whose last status is older than the 90 days shipments are kept, with one shipment pending for more than 30 days" do
+        receive_status(create(:shipment, collectivity: silent, created_at: 120.days.ago), at: 118.days.ago)
+        PurgeExpiredShipmentsJob.perform_now
+        create(:shipment, collectivity: silent, created_at: 50.days.ago)
+
+        job
+
+        expect(alerts.map(&:first)).to eq(["HubEE: no status from CC du Clunisois (SIRET 20004105000010) for 30 days"])
+      end
+
+      it "leaves out a collectivité whose two old pending shipments were both sent before its last status, as it answered what came after" do
+        create(:shipment, collectivity: silent, created_at: 60.days.ago)
+        create(:shipment, collectivity: silent, created_at: 60.days.ago + 2.hours)
+        receive_status(create(:shipment, collectivity: silent, created_at: 50.days.ago), at: 45.days.ago)
+
+        job
+
+        expect(alerts).to be_empty
+      end
+
+      it "leaves out a collectivité whose old pending shipment is followed by a pending shipment less than 7 days old, as it had no time to answer it" do
+        receive_status(create(:shipment, collectivity: silent, created_at: 70.days.ago), at: 65.days.ago)
+        create(:shipment, collectivity: silent, created_at: 60.days.ago)
+        create(:shipment, collectivity: silent, created_at: 10.hours.ago)
+
+        job
+
+        expect(alerts).to be_empty
+      end
+
+      it "leaves out a collectivité whose old pending shipment was sent before its last status, with one unanswered shipment after it, as only shipments after the last status count" do
+        create(:shipment, collectivity: silent, created_at: 60.days.ago)
+        receive_status(create(:shipment, collectivity: silent, created_at: 50.days.ago), at: 45.days.ago)
+        create(:shipment, collectivity: silent, created_at: 40.days.ago)
+
+        job
+
+        expect(alerts).to be_empty
+      end
+
+      it "leaves out a collectivité whose pending shipments sent after its last status are less than 30 days old, even with an older one sent before it" do
+        create(:shipment, collectivity: silent, created_at: 60.days.ago)
+        receive_status(create(:shipment, collectivity: silent, created_at: 50.days.ago), at: 45.days.ago)
+        create(:shipment, collectivity: silent, created_at: 20.days.ago)
+        create(:shipment, collectivity: silent, created_at: 8.days.ago)
+
+        job
+
+        expect(alerts).to be_empty
+      end
+
+      it "names a collectivité whose pending shipment sent after its last status, over 30 days old, is followed by another one 7 days old" do
+        receive_status(create(:shipment, collectivity: silent, created_at: 70.days.ago), at: 65.days.ago)
+        create(:shipment, collectivity: silent, created_at: 40.days.ago)
+        create(:shipment, collectivity: silent, created_at: 8.days.ago)
+
+        job
+
+        expect(alerts.map(&:first)).to eq(["HubEE: no status from CC du Clunisois (SIRET 20004105000010) for 30 days"])
       end
 
       it "leaves out an inactive collectivité and a test collectivité, as nothing can be relaunched there" do
@@ -84,10 +190,6 @@ RSpec.describe AlertPendingShipmentsJob, type: :job do
         Array.new(count) do |index|
           create(:shipment, collectivity: collectivities[index % collectivities.size], created_at: from + index.minutes)
         end
-      end
-
-      def receive_status(shipment, at:, status: "SI_RECEIVED")
-        Timecop.freeze(at) { shipment.update_hubee_status!(status) }
       end
 
       def run_alerts
