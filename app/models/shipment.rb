@@ -6,6 +6,7 @@ class Shipment < ApplicationRecord
   belongs_to :collectivity
 
   HUBEE_IDS_KEPT = 30.days
+  KEPT = 90.days
 
   SERIES_DELAY = 7.days
   SERIES_LENGTH = 10
@@ -49,7 +50,7 @@ class Shipment < ApplicationRecord
   end
 
   def self.archive_expired
-    expired = where(created_at: ...90.days.ago)
+    expired = where(created_at: ...KEPT.ago)
 
     transaction do
       MonthlyShipmentCount.add(expired)

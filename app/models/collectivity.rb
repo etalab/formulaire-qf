@@ -4,10 +4,16 @@ class Collectivity < ApplicationRecord
 
   scope :real, -> { where.not(siret: TEST_SIRETS) }
   scope :silent, -> {
-    silent_since = SILENCE.ago
+    pending_since_last_status = Shipment.pending.where("collectivities.last_status_at IS NULL OR shipments.created_at > collectivities.last_status_at")
+    oldest_pending_at = pending_since_last_status.where("shipments.collectivity_id = collectivities.id").select("MIN(shipments.created_at)")
+    pending_again = pending_since_last_status.joins(:collectivity)
+      .where(created_at: ...Shipment::SERIES_DELAY.ago)
+      .where(Shipment.arel_table[:created_at].gt(oldest_pending_at.arel))
+      .select(:collectivity_id)
+
     real.active
-      .where(last_status_at: [nil, ...silent_since])
-      .where(id: Shipment.pending.where(created_at: ...silent_since).select(:collectivity_id))
+      .where(id: pending_since_last_status.joins(:collectivity).where(created_at: ...SILENCE.ago).select(:collectivity_id))
+      .and(where(last_status_at: [nil, ...Shipment::KEPT.ago]).or(where(id: pending_again)))
   }
 
   enum :status, {active: "active", inactive: "inactive"}
