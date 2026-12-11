@@ -13,7 +13,8 @@ class ReadHubEENotificationsJob < ApplicationJob
     end
 
     raise refusals.first if refusals.any?
+    return if notifications.size < items_count
 
-    ReadHubEENotificationsJob.perform_later if notifications.size == items_count
+    ReadHubEENotificationsJob.perform_later if notifications.any? { |notification| HubEE::Notification.new(notification).formulaire_qf? }
   end
 end
