@@ -24,6 +24,75 @@ RSpec.describe ReadHubEENotificationsJob, type: :job do
       end
     end
 
+    context "when the page is not full" do
+      subject(:job) { described_class.perform_now(items_count: 2) }
+
+      before do
+        stub_request(:get, %r{/teledossiers/v1/notifications})
+          .to_return(status: 200, body: [{"id" => "our_notification", "caseId" => "our_case", "processCode" => "FormulaireQF"}].to_json)
+        stub_request(:delete, %r{/teledossiers/v1/notifications/our_notification}).to_return(status: 204, body: "")
+      end
+
+      it "does not read the next page: the queue is empty" do
+        expect { job }.not_to have_enqueued_job(described_class)
+      end
+    end
+
+    context "when the page is not full and holds only another démarche's notifications" do
+      subject(:job) { described_class.perform_now(items_count: 2) }
+
+      before do
+        stub_request(:get, %r{/teledossiers/v1/notifications})
+          .to_return(status: 200, body: [{"id" => "relais_notification", "caseId" => "relais_case", "eventId" => "relais_event", "processCode" => "relais"}].to_json)
+      end
+
+      it "stops without reporting the queue as blocked: it is the shared queue's usual state" do
+        expect(Sentry).not_to receive(:capture_message)
+
+        expect { job }.not_to have_enqueued_job(described_class)
+      end
+    end
+
+    context "when the full page holds only another démarche's notifications" do
+      before do
+        stub_request(:get, %r{/teledossiers/v1/notifications})
+          .to_return(status: 200, body: [{"id" => "relais_notification", "caseId" => "relais_case", "eventId" => "relais_event", "processCode" => "relais"}].to_json)
+      end
+
+      it "does not read the same page again" do
+        expect { job }.not_to have_enqueued_job(described_class)
+      end
+
+      it "reports to Sentry that the queue is blocked, with the process codes that block it" do
+        expect(Sentry).to receive(:capture_message).with(
+          "HubEE: a full page of the notification queue holds none of ours: ours behind it wait until its démarche deletes its own",
+          fingerprint: ["hubee-notifications-page-without-ours"],
+          extra: {process_codes: {"relais" => 1}}
+        )
+
+        job
+      end
+    end
+
+    context "when the full page holds one of ours among another démarche's notifications" do
+      subject(:job) { described_class.perform_now(items_count: 2) }
+
+      before do
+        stub_request(:get, %r{/teledossiers/v1/notifications})
+          .to_return(status: 200, body: [
+            {"id" => "relais_notification", "caseId" => "relais_case", "eventId" => "relais_event", "processCode" => "relais"},
+            {"id" => "our_notification", "caseId" => "our_case", "processCode" => "FormulaireQF"},
+          ].to_json)
+        stub_request(:delete, %r{/teledossiers/v1/notifications/our_notification}).to_return(status: 204, body: "")
+      end
+
+      it "reads the next page without reporting the queue as blocked" do
+        expect(Sentry).not_to receive(:capture_message)
+
+        expect { job }.to have_enqueued_job(described_class).with(no_args)
+      end
+    end
+
     context "when HubEE times out" do
       before do
         stub_request(:get, %r{/teledossiers/v1/notifications}).to_timeout
