@@ -7,7 +7,7 @@ class SetupCurrentData < BaseInteractor
     Current.user = user
     Current.external_id = external_id
     Current.redirect_uri = redirect_uri
-    Current.shipment_key = context.session["shipment_key"]
+    Current.shipment_key = parent["shipment_key"]
   end
 
   private
@@ -37,7 +37,7 @@ class SetupCurrentData < BaseInteractor
   end
 
   def quotient_familial
-    context.session.fetch("quotient_familial", {}).fetch(collectivity.siret, {})
+    parent.fetch("quotient_familial", {}).fetch(collectivity.siret, {})
   end
 
   def collectivity
@@ -45,11 +45,15 @@ class SetupCurrentData < BaseInteractor
     @collectivity ||= Collectivity.find_by(siret: siret) || Collectivity.new
   end
 
+  def parent
+    context.session.fetch("parent", {})
+  end
+
   def session_raw_info
-    context.session.fetch("raw_info", {})
+    parent.fetch("raw_info", {})
   end
 
   def user
-    User.new(**FranceConnect::AuthMapper.normalize(session_raw_info).merge(access_token: context.session[:france_connect_token]))
+    User.new(**FranceConnect::AuthMapper.normalize(session_raw_info))
   end
 end

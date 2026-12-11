@@ -27,7 +27,7 @@ RSpec.describe StoreQuotientFamilial, type: :organizer do
     end
     let(:quotient_familial) { FactoryBot.build(:quotient_familial_v2_payload) }
     let(:collectivity) { create(:collectivity) }
-    let(:user) { User.new(access_token: "a_real_token", sub: "a_real_sub") }
+    let(:user) { User.new(sub: "a_real_sub") }
 
     before do
       allow(SecureRandom).to receive(:hex).and_return("abcdef1234567thiswontbeused")

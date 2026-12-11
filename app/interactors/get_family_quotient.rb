@@ -14,7 +14,7 @@ class GetFamilyQuotient < BaseInteractor
   end
 
   def quotient_familial
-    @quotient_familial ||= ApiParticulier::QuotientFamilial::V2.get(access_token: context.user.access_token, siret: context.siret)
+    @quotient_familial ||= ApiParticulier::QuotientFamilial::V2.get(access_token: context.access_token, siret: context.siret)
   end
 
   def error?
