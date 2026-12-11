@@ -49,6 +49,38 @@ RSpec.describe ReadHubEENotificationsJob, type: :job do
       end
     end
 
+    context "when HubEE refuses to delete our notification" do
+      before do
+        stub_request(:get, %r{/teledossiers/v1/notifications})
+          .to_return(status: 200, body: [{"id" => "our_notification", "caseId" => "our_case", "processCode" => "FormulaireQF"}].to_json)
+        stub_request(:delete, %r{/teledossiers/v1/notifications/our_notification})
+          .to_return(status: 400, body: {"errors" => ["refused"]}.to_json)
+      end
+
+      it "fails, so the job is retried" do
+        expect { job }.to have_enqueued_job(described_class).with(items_count: 1)
+      end
+
+      it "does not read the same page again" do
+        expect { job }.not_to have_enqueued_job(described_class).with(no_args)
+      end
+
+      context "when HubEE does not answer the delete" do
+        before do
+          stub_request(:delete, %r{/teledossiers/v1/notifications/our_notification})
+            .to_return(status: 503, body: "")
+        end
+
+        it "fails, so the job is retried" do
+          expect { job }.to have_enqueued_job(described_class).with(items_count: 1)
+        end
+
+        it "does not read the same page again" do
+          expect { job }.not_to have_enqueued_job(described_class).with(no_args)
+        end
+      end
+    end
+
     context "when HubEE times out" do
       before do
         stub_request(:get, %r{/teledossiers/v1/notifications}).to_timeout
