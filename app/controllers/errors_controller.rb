@@ -1,11 +1,27 @@
 class ErrorsController < ApplicationController
   AUTH_FAILURE_REASONS = %w[access_denied csrf_detected].freeze
+  KNOWN_FAILURE_CODES = %w[
+    access_denied
+    csrf_detected
+    timeout
+    failed_to_connect
+    invalid_jwt_algorithm
+    invalid_jwt_key
+    missing_code
+    authenticity_error
+  ].freeze
 
   def auth_failure
     message = params[:message]
     @reason = AUTH_FAILURE_REASONS.include?(message) ? message : "other"
 
-    Sentry.capture_message("Authentication failure #{message}", extra: {message:})
+    code = KNOWN_FAILURE_CODES.include?(message) ? message : "unknown"
+
+    Sentry.capture_message(
+      "Authentication failure #{code}",
+      extra: {message:},
+      tags: {failure_message: message.to_s.first(200)}
+    )
   end
 
   def show

@@ -6,13 +6,52 @@ RSpec.describe "Authentication errors", type: :request do
       response.parsed_body
     end
 
-    it "sends Sentry only the error message" do
+    it "keeps a known FranceConnect failure code in its own Sentry group, as today" do
       expect(Sentry).to receive(:capture_message).with(
-        "Authentication failure invalid_credentials",
-        extra: {message: "invalid_credentials"}
+        "Authentication failure access_denied",
+        extra: {message: "access_denied"},
+        tags: {failure_message: "access_denied"}
+      )
+
+      get "/auth/failure", params: {message: "access_denied", strategy: "france_connect", nom: "DUBOIS"}
+    end
+
+    it "puts two different invented texts in one common Sentry group, each with the text it received" do
+      expect(Sentry).to receive(:capture_message).with(
+        "Authentication failure unknown",
+        extra: {message: "invalid_credentials"},
+        tags: {failure_message: "invalid_credentials"}
+      )
+      expect(Sentry).to receive(:capture_message).with(
+        "Authentication failure unknown",
+        extra: {message: "Appelez le 01 23 45 67 89"},
+        tags: {failure_message: "Appelez le 01 23 45 67 89"}
       )
 
       get "/auth/failure", params: {message: "invalid_credentials", strategy: "france_connect", nom: "DUBOIS"}
+      get "/auth/failure", params: {message: "Appelez le 01 23 45 67 89", strategy: "france_connect"}
+    end
+
+    it "cuts the text received to 200 characters, the longest tag Sentry keeps" do
+      expect(Sentry).to receive(:capture_message).with(
+        "Authentication failure unknown",
+        extra: {message: "a" * 300},
+        tags: {failure_message: "a" * 200}
+      )
+
+      get "/auth/failure", params: {message: "a" * 300}
+    end
+
+    it "takes a list put in the address as an unknown text, not a crash" do
+      expect(Sentry).to receive(:capture_message).with(
+        "Authentication failure unknown",
+        extra: {message: ["access_denied"]},
+        tags: {failure_message: '["access_denied"]'}
+      )
+
+      get "/auth/failure", params: {message: ["access_denied"]}
+
+      expect(response).to have_http_status(:ok)
     end
 
     it "tells a parent who cancelled on FranceConnect that nothing was sent, and lets them retry for their collectivité" do
@@ -202,6 +241,74 @@ RSpec.describe "Error pages", type: :request do
       expect(page.text).to include("Si vous n'avez pas vu la page de confirmation, votre quotient familial n'a pas été transmis à Majastres.")
       expect(page.at_xpath("//a[contains(., 'Réessayer')]")["href"]).to eq(collectivity_path(collectivity.siret))
       expect(page.text).to include("Code de l'erreur : 500")
+    end
+  end
+
+  describe "a FranceConnect failure that OmniAuth turns into a failure code" do
+    it "reports an exception OmniAuth caught on its own, so a new kind of outage opens its own Sentry issue" do
+      stub_request(:get, "https://#{Settings.france_connect.host}/api/v2/.well-known/openid-configuration").to_return(status: 503)
+
+      expect(Sentry).to receive(:capture_exception).with(an_instance_of(OpenIDConnect::Discovery::DiscoveryFailed))
+
+      post "/auth/france_connect"
+
+      expect(response).to redirect_to(%r{\A/auth/failure\?message=})
+    end
+
+    it "does not report the exception when FranceConnect sends a failure code back" do
+      expect(Sentry).not_to receive(:capture_exception)
+
+      get "/callback", params: {error: "access_denied"}
+
+      expect(response).to redirect_to("/auth/failure?message=access_denied&strategy=france_connect")
+    end
+
+    describe "when FranceConnect answers the code exchange with an error" do
+      let(:france_connect) { "https://#{Settings.france_connect.host}/api/v2" }
+
+      before do
+        stub_request(:get, "#{france_connect}/.well-known/openid-configuration").to_return(
+          status: 200,
+          headers: {"Content-Type" => "application/json"},
+          body: {
+            issuer: france_connect,
+            authorization_endpoint: "#{france_connect}/authorize",
+            token_endpoint: "#{france_connect}/token",
+            userinfo_endpoint: "#{france_connect}/userinfo",
+            jwks_uri: "#{france_connect}/jwks",
+            response_types_supported: ["code"],
+            subject_types_supported: ["public"],
+            id_token_signing_alg_values_supported: ["ES256"],
+          }.to_json
+        )
+      end
+
+      def come_back_from_france_connect
+        post "/auth/france_connect"
+        state = Rack::Utils.parse_query(URI(response.location).query)["state"]
+
+        get "/callback", params: {code: "code", state:}
+      end
+
+      it "reports a 5xx of FranceConnect on its own, so an outage of the code exchange opens its own Sentry issue beside the failure page event" do
+        stub_request(:post, "#{france_connect}/token").to_return(status: 502, body: "<html>Bad Gateway</html>", headers: {"Content-Type" => "text/html"})
+
+        expect(Sentry).to receive(:capture_exception).with(an_object_having_attributes(class: Rack::OAuth2::Client::Error, status: 502))
+
+        come_back_from_france_connect
+
+        expect(response).to redirect_to("/auth/failure?message=Unknown&strategy=france_connect")
+      end
+
+      it "leaves a refused code to the common failure group, with no exception" do
+        stub_request(:post, "#{france_connect}/token").to_return(status: 400, body: {error: "invalid_grant"}.to_json, headers: {"Content-Type" => "application/json"})
+
+        expect(Sentry).not_to receive(:capture_exception)
+
+        come_back_from_france_connect
+
+        expect(response).to redirect_to("/auth/failure?message=invalid_grant&strategy=france_connect")
+      end
     end
   end
 end
