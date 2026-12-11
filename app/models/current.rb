@@ -7,5 +7,6 @@ class Current < ActiveSupport::CurrentAttributes
     :portals,
     :external_id,
     :redirect_uri,
-    :shipment_key
+    :shipment_key,
+    :return_to
 end

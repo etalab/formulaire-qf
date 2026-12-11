@@ -22,7 +22,8 @@ class SessionsController < ApplicationController
   end
 
   def fc_callback
-    redirect_to session.delete("return_to") || root_path
+    session.delete("return_to")
+    redirect_to Current.return_to || root_path
   end
 
   private

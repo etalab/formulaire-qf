@@ -9,6 +9,7 @@ class SetupCurrentData < BaseInteractor
     Current.external_id = external_id
     Current.redirect_uri = redirect_uri
     Current.shipment_key = parent["shipment_key"]
+    Current.return_to = context.session["return_to"]
   end
 
   private
