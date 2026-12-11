@@ -1,6 +1,6 @@
 class CollectivitiesController < ApplicationController
-  prepend_before_action :move_params_to_session, only: :show
-  prepend_before_action :set_collectivity, only: %i[show no_france_connect]
+  before_action :set_collectivity, only: %i[show no_france_connect]
+  before_action :move_params_to_session, only: :show
 
   def index
     @query = params[:q].to_s.strip
@@ -27,7 +27,8 @@ class CollectivitiesController < ApplicationController
   private
 
   def move_params_to_session
-    PortalSession.new(session).write(@collectivity.siret, params)
+    values = params.permit(:external_id, :redirect_uri).compact_blank.to_h
+    session["portals"] = Current.portals.deep_merge(@collectivity.siret => values) if values.any?
     session[:siret] = @collectivity.siret
   end
 

@@ -3,7 +3,7 @@ describe SetupCurrentData, type: :interactor do
     subject(:call) { described_class.call(session: session, params: params) }
 
     let(:collectivity) { create(:collectivity) }
-    let(:session) { {"portals" => {collectivity.siret => {"external_id" => "12345", "redirect_uri" => "https://parents.logiciel-enfance.fr/majastres"}}, "quotient_familial" => {collectivity.siret => {"quotient_familial" => 2550}}} }
+    let(:session) { {"portals" => {collectivity.siret => {"external_id" => "12345", "redirect_uri" => "https://parents.logiciel-enfance.fr/majastres"}}, "parent" => {"quotient_familial" => {collectivity.siret => {"quotient_familial" => 2550}}}} }
     let(:params) { {collectivity_id: collectivity.siret} }
 
     before do
@@ -101,7 +101,7 @@ describe SetupCurrentData, type: :interactor do
     end
 
     context "when the quotient familial was fetched for another collectivity" do
-      let(:session) { {"quotient_familial" => {"21040107100019" => {"quotient_familial" => 2550}}} }
+      let(:session) { {"parent" => {"quotient_familial" => {"21040107100019" => {"quotient_familial" => 2550}}}} }
 
       it "leaves the current quotient familial empty" do
         call
@@ -112,7 +112,7 @@ describe SetupCurrentData, type: :interactor do
 
     context "with a session from FranceConnect" do
       let(:france_connect_payload) { build(:france_connect_payload) }
-      let(:session) { {"raw_info" => france_connect_payload} }
+      let(:session) { {"parent" => {"raw_info" => france_connect_payload}} }
 
       it "sets up the current original pivot identity" do
         expect { call }.to change { Current.original_pivot_identity }.from(nil).to(france_connect_payload.except("sub"))

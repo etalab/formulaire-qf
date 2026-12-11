@@ -4,7 +4,9 @@ class Current < ActiveSupport::CurrentAttributes
     :quotient_familial,
     :collectivity,
     :user,
+    :portals,
     :external_id,
     :redirect_uri,
-    :shipment_key
+    :shipment_key,
+    :return_to
 end

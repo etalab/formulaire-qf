@@ -1,8 +1,8 @@
 describe GetFamilyQuotient, type: :interactor do
   describe ".call" do
-    subject(:call) { described_class.call(user:, siret:) }
+    subject(:call) { described_class.call(access_token:, siret:) }
 
-    let(:user) { instance_double(User, access_token: "some_real_token") }
+    let(:access_token) { "some_real_token" }
     let(:siret) { "some_siret" }
 
     before do
