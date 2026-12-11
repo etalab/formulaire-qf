@@ -1,3 +1,5 @@
+require "sentry/test_helper"
+
 RSpec.describe HubEE::Api, type: :api do
   describe ".session" do
     subject(:session) { described_class.session }
@@ -274,18 +276,136 @@ RSpec.describe HubEE::Api, type: :api do
       end
 
       context "when hubee rejects the folder" do
-        before do
-          stub_request(:post, "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1/folders")
-            .to_return(status: 422, body: {applicant: folder.applicant}.to_json, headers: {"X-Request-Id" => "request-123"})
+        include Sentry::TestHelper
+
+        let(:hubee_answer) { {"errors" => [{"message" => "Le destinataire n'a pas d'abonnement actif"}]}.to_json }
+        let(:sent_event) { last_sentry_event.to_json_compatible }
+        let(:encrypted_details) { sent_event.dig("extra", "encrypted_details") }
+
+        def gpg(home, *args, stdin: "")
+          Open3.capture3("gpg", "--homedir", home, "--batch", *args, stdin_data: stdin)
         end
 
-        it "sends sentry only the request id" do
-          expect(Sentry).to receive(:capture_message).with(
-            "Hubee Error 422 on POST /teledossiers/v1/folders",
-            extra: {request_id: "request-123"}
-          )
+        def decrypted_details
+          details, _errors, status = gpg(@developer_home, "--decrypt", stdin: encrypted_details)
+          expect(status).to be_success
+          JSON.parse(details)
+        end
 
+        before(:context) do
+          @developer_home = Dir.mktmpdir("developer-gpg")
+          @server_home = Dir.mktmpdir("server-gpg")
+          @recipients = Dir.mktmpdir("recipients")
+          gpg(@developer_home, "--passphrase", "", "--quick-gen-key", "developer@example.test", "future-default", "default", "never")
+          gpg(@server_home, "--passphrase", "", "--quick-gen-key", "server@example.test", "ed25519", "sign", "never")
+          File.write(File.join(@recipients, "developer.asc"), gpg(@developer_home, "--armor", "--export").first)
+          gpg(@developer_home, "--import", stdin: gpg(@server_home, "--armor", "--export").first)
+          @server_signing_key = gpg(@server_home, "--armor", "--export-secret-keys").first
+        end
+
+        after(:context) do
+          [@developer_home, @server_home].each { |home| Open3.capture2e("gpgconf", "--homedir", home, "--kill", "gpg-agent") }
+          FileUtils.rm_rf([@developer_home, @server_home, @recipients])
+        end
+
+        before do
+          setup_sentry_test
+          allow(Settings.credentials).to receive(:gpg_signing_key).and_return(@server_signing_key)
+          stub_const("HubEE::Api::EncryptedDetails::RECIPIENTS", Pathname(@recipients))
+          stub_request(:post, "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1/folders")
+            .to_return(status: 422, body: hubee_answer, headers: {"X-Request-Id" => "request-123"})
+        end
+
+        after { teardown_sentry_test }
+
+        it "sends one event for the refusal, with the request id" do
           response
+
+          expect(sentry_events.size).to eq(1)
+          expect(sent_event["message"]).to eq("Hubee Error 422 on POST /teledossiers/v1/folders")
+          expect(sent_event.dig("extra", "request_id")).to eq("request-123")
+        end
+
+        it "keeps the folder sent and HubEE's answer for the developers, so the refusal can be understood and replayed" do
+          response
+
+          expect(decrypted_details).to match(
+            "request_body" => a_hash_including(
+              "applicant" => {"firstName" => "David", "lastName" => "Heinemeier Hansson"},
+              "attachments" => [
+                a_hash_including("fileName" => "FormulaireQF.json"),
+                a_hash_including("fileName" => "FormulaireQF.xml"),
+                a_hash_including("fileName" => "quotient_familial_Heinemeier_Hansson_David.pdf"),
+              ]
+            ),
+            "response_code" => 422,
+            "response_body" => hubee_answer
+          )
+        end
+
+        it "keeps the identity unreadable in the event as sent" do
+          response
+
+          expect(sent_event.except("threads").to_s).not_to include("Heinemeier", "abonnement")
+          expect(encrypted_details).to start_with("-----BEGIN PGP MESSAGE-----")
+        end
+
+        it "signs the details with the server's key, so a developer knows they come from the server" do
+          response
+
+          _details, status_lines, _status = gpg(@developer_home, "--status-fd", "2", "--decrypt", stdin: encrypted_details)
+
+          expect(status_lines).to include("GOODSIG")
+        end
+
+        it "leaves the details unreadable to the server's signing key, so a compromised server exposes none of them" do
+          response
+
+          _details, errors, status = gpg(@server_home, "--decrypt", stdin: encrypted_details)
+
+          expect(status).not_to be_success
+          expect(errors).to include("No secret key")
+        end
+
+        shared_examples "a refusal event with no personal data" do |error_class|
+          it "names why the details were not sent, and sends nothing from the folder or the answer" do
+            response
+
+            expect(sentry_events.size).to eq(1)
+            expect(sent_event["extra"]).to eq(
+              "request_id" => "request-123",
+              "encrypted_details" => "[not sent: encryption failed: #{error_class}]"
+            )
+            expect(sent_event.except("threads").to_s).not_to include("Heinemeier", "abonnement")
+          end
+        end
+
+        context "when the server has no signing key" do
+          before { allow(Settings.credentials).to receive(:gpg_signing_key).and_return("") }
+
+          it_behaves_like "a refusal event with no personal data", "HubEE::Api::EncryptedDetails::MissingSigningKey"
+        end
+
+        context "when no developer key is there to encrypt for" do
+          before { stub_const("HubEE::Api::EncryptedDetails::RECIPIENTS", Pathname(@recipients).join("none")) }
+
+          it_behaves_like "a refusal event with no personal data", "HubEE::Api::EncryptedDetails::GpgFailed"
+        end
+
+        context "when gpg does not answer in time" do
+          before { stub_const("HubEE::Api::EncryptedDetails::TIMEOUT_SECONDS", "0.001") }
+
+          it_behaves_like "a refusal event with no personal data", "HubEE::Api::EncryptedDetails::GpgTimedOut"
+        end
+
+        context "when HubEE answers a long page with accented characters" do
+          let(:hubee_answer) { ("a" + "é" * 3000).b }
+
+          it "keeps the first 4 KB of the answer, without the character the cut splits" do
+            response
+
+            expect(decrypted_details["response_body"]).to eq("a" + "é" * 2047)
+          end
         end
       end
     end
@@ -423,6 +543,44 @@ RSpec.describe HubEE::Api, type: :api do
         it "uploads the attachment" do
           expect(response.code).to eq(204)
         end
+      end
+    end
+
+    describe "a refused call other than the folder creation" do
+      include Sentry::TestHelper
+
+      before do
+        setup_sentry_test
+        stub_request(:any, %r{\Ahttps://api\.bas\.hubee\.numerique\.gouv\.fr/teledossiers/v1/})
+          .to_return(status: 404, body: {"applicant" => {"lastName" => "Heinemeier Hansson"}}.to_json, headers: {"X-Request-Id" => "request-123"})
+      end
+
+      after { teardown_sentry_test }
+
+      let(:sent_extra) { last_sentry_event.to_json_compatible["extra"] }
+
+      it "sends sentry only the request id on delete_folder" do
+        session.delete_folder(folder_id: "3fa85f64-5717-4562-b3fc-2c963f66afa6")
+
+        expect(sent_extra).to eq("request_id" => "request-123")
+      end
+
+      it "sends sentry only the request id on mark_folder_complete" do
+        session.mark_folder_complete(folder_id: "3fa85f64-5717-4562-b3fc-2c963f66afa6")
+
+        expect(sent_extra).to eq("request_id" => "request-123")
+      end
+
+      it "sends sentry only the request id on close_case" do
+        suppress(HubEE::Api::Refused) { session.close_case(case_id: "case_uuid", current_status: "IN_PROGRESS") }
+
+        expect(sent_extra).to eq("request_id" => "request-123")
+      end
+
+      it "sends sentry only the request id on notifications" do
+        session.notifications
+
+        expect(sent_extra).to eq("request_id" => "request-123")
       end
     end
   end
