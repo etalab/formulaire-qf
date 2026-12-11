@@ -61,3 +61,26 @@ describe "Address named after a collectivité's QR code file" do
     end
   end
 end
+
+describe "Dossier number and return link from a collectivité portal" do
+  let(:collectivity) { create(:collectivity) }
+
+  it "keeps the stored return link when only a new dossier number is given" do
+    get "/collectivites/#{collectivity.siret}/me_connecter", params: {external_id: "12345", redirect_uri: "https://app.monespacefamille.fr/accueil"}
+    get "/collectivites/#{collectivity.siret}/me_connecter", params: {external_id: "67890", redirect_uri: ""}
+
+    expect(session["portals"]).to eq(collectivity.siret => {"external_id" => "67890", "redirect_uri" => "https://app.monespacefamille.fr/accueil"})
+  end
+
+  it "drops keys other than the dossier number and the return link" do
+    get "/collectivites/#{collectivity.siret}/me_connecter", params: {external_id: "12345", quotient_familial: "2550"}
+
+    expect(session["portals"]).to eq(collectivity.siret => {"external_id" => "12345"})
+  end
+
+  it "leaves the session without portals when no portal value is given" do
+    get "/collectivites/#{collectivity.siret}/me_connecter"
+
+    expect(session).not_to have_key("portals")
+  end
+end

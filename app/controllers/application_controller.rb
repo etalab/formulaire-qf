@@ -4,10 +4,8 @@ class ApplicationController < ActionController::Base
   private
 
   def reset_session_for_next_person
-    kept = PortalSession.new(session).kept_after_reset(Current.collectivity.siret)
-
     reset_session
-    session.update(kept)
+    session["portals"] = {Current.collectivity.siret => {"redirect_uri" => Current.redirect_uri}} if Current.redirect_uri
   end
 
   def set_up_current_data

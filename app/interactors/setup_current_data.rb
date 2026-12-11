@@ -5,6 +5,7 @@ class SetupCurrentData < BaseInteractor
     Current.quotient_familial = quotient_familial
     Current.collectivity = collectivity
     Current.user = user
+    Current.portals = portals
     Current.external_id = external_id
     Current.redirect_uri = redirect_uri
     Current.shipment_key = parent["shipment_key"]
@@ -25,7 +26,11 @@ class SetupCurrentData < BaseInteractor
   end
 
   def portal
-    PortalSession.new(context.session).read(collectivity.siret)
+    portals.fetch(collectivity.siret, {})
+  end
+
+  def portals
+    context.session.fetch("portals", {})
   end
 
   def pivot_identity
@@ -41,7 +46,7 @@ class SetupCurrentData < BaseInteractor
   end
 
   def collectivity
-    siret = context.params.fetch(:collectivity_id, context.session.fetch("siret", ""))
+    siret = context.params[:collectivity_id] || context.params[:id] || context.session["siret"]
     @collectivity ||= Collectivity.find_by(siret: siret) || Collectivity.new
   end
 
