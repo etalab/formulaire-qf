@@ -26,7 +26,6 @@ Commit messages are written in English.
 - A Sentry event someone must act on for each record carries a `fingerprint` with the record's id (e.g. `datapass_id`): with a fixed message alone, Sentry groups every record into one issue and an alert on new issues fires only for the first (#405).
 - Tests: RSpec and Cucumber. Do not test ActiveRecord associations, only custom behaviour; keep factories valid instead.
 - Before asserting a request is not made, make the upstream stub return a realistic payload and check the assertion goes red on the old code: an empty body (`stub_hubee_create_subscription` with `body: ""`) lets a guard clause (`return if id.blank?`) skip the path, so the assertion passes for the wrong reason.
-- Every file ends with a newline.
 
 ## Worktrees
 

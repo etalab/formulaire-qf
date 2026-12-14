@@ -43,6 +43,18 @@ jobs:
       - name: Run RuboCop
         run: bundle exec rubocop --parallel
 
+      - name: Check every text file ends with a newline
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            if [ -n "$(tail -c1 "$file")" ]; then
+              echo "::error file=$file::No newline at end of file"
+              status=1
+            fi
+          done < <(git grep -I -l -z '' -- ':!*.yml.enc')
+          exit $status
+
 
   gem-audit:
     name: Gem audit
