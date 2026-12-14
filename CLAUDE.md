@@ -22,6 +22,7 @@ Commit messages are written in English.
 - No comments in code.
 - Business logic lives in organizers (`app/organizers/`) and small interactors (`app/interactors/`), never in controllers. Controllers call an organizer or an interactor, then redirect or render.
 - Session state is read into `Current` in `SetupCurrentData` only; controllers and views read `Current`, with no instance variable, facade or second holder beside it. Organizers get these values as arguments: a job calls them with no request, so with no `Current`. The code does not follow it yet: `docs/refonte.md` § 6 plans the way there.
+- An ordering dependency between controller callbacks: first remove it; else declare them with `before_action` in the order they run, never with `prepend_before_action`.
 - `DatapassWebhook::SetupCollectivity` rescues every `StandardError` outside development and test (`Rails.env.local?`) and only reports it to Sentry, so `SetupCollectivityJob` always ends as a success. An error that must leave the job failed in GoodJob, to be retried from there, is raised in the job before the organizer is called.
 - A Sentry event someone must act on for each record carries a `fingerprint` with the record's id (e.g. `datapass_id`): with a fixed message alone, Sentry groups every record into one issue and an alert on new issues fires only for the first (#405).
 - Tests: RSpec and Cucumber. Do not test ActiveRecord associations, only custom behaviour; keep factories valid instead.
