@@ -5,3 +5,5 @@ credentials:
       client_id: "fake_hubee_admin_client_id"
       client_secret: "fake_hubee_admin_client_secret"
   webhook_verify_token: "fake_webhook_verify_token"
+france_connect:
+  identifier: "fake_france_connect_identifier"

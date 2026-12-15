@@ -24,6 +24,18 @@ module OmniAuth
         token_endpoint: "/api/v2/token",
         userinfo_endpoint: "/api/v2/userinfo",
       }
+
+      def fail!(message_key, exception = nil)
+        Sentry.capture_exception(exception) if exception.is_a?(Rack::OAuth2::Client::Error) && exception.status >= 500
+        super
+      end
+
+      private
+
+      def handle_phase_error(error)
+        Sentry.capture_exception(error) unless env["omniauth.error.app"]
+        super
+      end
     end
   end
 end
