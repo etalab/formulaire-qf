@@ -1,8 +1,7 @@
 class User
-  attr_reader :access_token, :sub, :first_names, :last_name
+  attr_reader :sub, :first_names, :last_name
 
-  def initialize(access_token: nil, sub: nil, first_names: nil, last_name: nil)
-    @access_token = access_token
+  def initialize(sub: nil, first_names: nil, last_name: nil)
     @sub = sub
     @first_names = first_names
     @last_name = last_name

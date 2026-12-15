@@ -78,6 +78,16 @@ RSpec.describe "Shipments" do
       end
     end
 
+    it "keeps only the sent collectivité's return link for the next person" do
+      other_collectivity = create(:collectivity, siret: "21750001600019")
+      get collectivity_path(other_collectivity.siret), params: {redirect_uri: "https://app.monespacecitoyen.fr/autre"}
+      get collectivity_path(collectivity.siret), params: {redirect_uri: "https://app.monespacefamille.fr/accueil"}
+
+      send_after_france_connect
+
+      expect(session["portals"]).to eq(collectivity.siret => {"redirect_uri" => "https://app.monespacefamille.fr/accueil"})
+    end
+
     context "when HubEE fails after creating the folder" do
       before do
         allow(Sentry).to receive(:capture_exception)
