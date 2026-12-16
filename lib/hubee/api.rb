@@ -40,7 +40,7 @@ class HubEE::Api
   def create_folder(folder:)
     url = "#{Settings.hubee.base_url}/teledossiers/v1/folders"
 
-    post(url, body: FolderMapper.normalize(folder.to_h))
+    post(url, body: FolderMapper.normalize(folder.to_h), encrypt_details: true)
   end
 
   def delete_folder(folder_id:)
@@ -159,10 +159,10 @@ class HubEE::Api
     request(net_class: Net::HTTP::Patch, uri: uri, body: body, &)
   end
 
-  def post(url, body:, &)
+  def post(url, body:, encrypt_details: false, &)
     uri = URI(url)
 
-    request(net_class: Net::HTTP::Post, uri: uri, body: body, &)
+    request(net_class: Net::HTTP::Post, uri: uri, body: body, encrypt_details:, &)
   end
 
   def put(url, body:, &)
@@ -171,7 +171,7 @@ class HubEE::Api
     request(net_class: Net::HTTP::Put, uri: uri, body: body, &)
   end
 
-  def request(net_class:, uri:, body: nil)
+  def request(net_class:, uri:, body: nil, encrypt_details: false)
     https = Net::HTTP.new(uri.host, uri.port)
     https.use_ssl = true
     https.open_timeout = 3
@@ -190,20 +190,22 @@ class HubEE::Api
     end
 
     response = https.request(request)
-    handle_error(request, response)
+    handle_error(request, response, encrypt_details:)
 
     Response.new(response)
   rescue Timeout::Error, SocketError, SystemCallError, IOError, OpenSSL::SSL::SSLError, Net::HTTPBadResponse => e
     raise Error, "HubEE unreachable on #{net_class::METHOD} #{uri.path}: #{e.class}"
   end
 
-  def handle_error(request, response)
+  def handle_error(request, response, encrypt_details:)
     return if response.is_a?(Net::HTTPSuccess)
 
     path = request.uri.path
     method = request.method
     code = response.code.to_i
+    extra = {request_id: response["X-Request-Id"]}
+    extra[:encrypted_details] = EncryptedDetails.new(request:, response:).to_s if encrypt_details
 
-    Sentry.capture_message("Hubee Error #{code} on #{method} #{path}", extra: {request_id: response["X-Request-Id"]})
+    Sentry.capture_message("Hubee Error #{code} on #{method} #{path}", extra:)
   end
 end
