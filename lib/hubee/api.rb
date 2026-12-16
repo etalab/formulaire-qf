@@ -27,14 +27,14 @@ class HubEE::Api
 
   def close_case(case_id:, current_status:)
     response = create_event(case_id:, current_status:, new_status: "CLOSED")
-    raise_unless_closed(response, "the CLOSED event", "case")
+    raise_unless_done(response, "the CLOSED event", "the case stays open")
   end
 
   def close_folder(folder_id:)
     url = "#{Settings.hubee.base_url}/teledossiers/v1/folders/#{folder_id}"
 
     response = patch(url, body: {"globalStatus" => "CLOSED"})
-    raise_unless_closed(response, "the folder close", "folder")
+    raise_unless_done(response, "the folder close", "the folder stays open")
   end
 
   def create_folder(folder:)
@@ -52,7 +52,8 @@ class HubEE::Api
   def delete_notification(notification_id:)
     url = "#{Settings.hubee.base_url}/teledossiers/v1/notifications/#{notification_id}"
 
-    delete(url)
+    response = delete(url)
+    raise_unless_done(response, "the notification delete", "the notification stays in the queue")
   end
 
   def event(id:, case_id:)
@@ -92,11 +93,11 @@ class HubEE::Api
 
   private
 
-  def raise_unless_closed(response, request, resource)
-    return if response.success?
-    raise Refused.new("HubEE refused #{request} with #{response.code}: the #{resource} stays open", code: response.code) if refusal?(response)
+  def raise_unless_done(response, request, consequence)
+    return response if response.success?
+    raise Refused.new("HubEE refused #{request} with #{response.code}: #{consequence}", code: response.code) if refusal?(response)
 
-    raise Error, "HubEE did not answer #{request} (#{response.code}): the #{resource} stays open"
+    raise Error, "HubEE did not answer #{request} (#{response.code}): #{consequence}"
   end
 
   def refusal?(response)

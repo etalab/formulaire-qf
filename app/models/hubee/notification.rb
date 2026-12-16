@@ -13,7 +13,7 @@ module HubEE
     end
 
     def formulaire_qf?
-      @notification["processCode"] == "FormulaireQF"
+      process_code == "FormulaireQF"
     end
 
     def id
@@ -22,6 +22,10 @@ module HubEE
 
     def new_folder?
       event_id.blank?
+    end
+
+    def process_code
+      @notification["processCode"]
     end
   end
 end

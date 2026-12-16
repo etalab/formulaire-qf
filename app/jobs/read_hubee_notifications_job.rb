@@ -13,7 +13,16 @@ class ReadHubEENotificationsJob < ApplicationJob
     end
 
     raise refusals.first if refusals.any?
+    return if notifications.size < items_count
 
-    ReadHubEENotificationsJob.perform_later if notifications.size == items_count
+    if notifications.any? { |notification| HubEE::Notification.new(notification).formulaire_qf? }
+      ReadHubEENotificationsJob.perform_later
+    else
+      Sentry.capture_message(
+        "HubEE: a full page of the notification queue holds none of ours: ours behind it wait until its démarche deletes its own",
+        fingerprint: ["hubee-notifications-page-without-ours"],
+        extra: {process_codes: notifications.map { HubEE::Notification.new(it).process_code }.tally}
+      )
+    end
   end
 end
