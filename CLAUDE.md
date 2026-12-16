@@ -22,9 +22,12 @@ Commit messages are written in English.
 - No comments in code.
 - Business logic lives in organizers (`app/organizers/`) and small interactors (`app/interactors/`), never in controllers. Controllers call an organizer or an interactor, then redirect or render.
 - Session state is read into `Current` in `SetupCurrentData` only; controllers and views read `Current`, with no instance variable, facade or second holder beside it. Organizers get these values as arguments: a job calls them with no request, so with no `Current`. The code does not follow it yet: `docs/refonte.md` § 6 plans the way there.
+- An ordering dependency between controller callbacks: first remove it; else declare them with `before_action` in the order they run, never with `prepend_before_action`.
 - `DatapassWebhook::SetupCollectivity` rescues every `StandardError` outside development and test (`Rails.env.local?`) and only reports it to Sentry, so `SetupCollectivityJob` always ends as a success. An error that must leave the job failed in GoodJob, to be retried from there, is raised in the job before the organizer is called.
 - A Sentry event someone must act on for each record carries a `fingerprint` with the record's id (e.g. `datapass_id`): with a fixed message alone, Sentry groups every record into one issue and an alert on new issues fires only for the first (#405).
+- Data a record needs from its first day (a collectivité's served communes) is computed when the record is created or a field it is computed from changes (a collectivité's `code_cog`); a nightly job only catches changes from outside.
 - Tests: RSpec and Cucumber. Do not test ActiveRecord associations, only custom behaviour; keep factories valid instead.
+- A search that matches what a person types against outside names (communes, collectivités) is tested, before review, on the shapes of the real list and the ways a person types them: a leading article (Le, La, Les, L'), an abbreviation (St, Ste), a postal code typed with a space.
 - Before asserting a request is not made, make the upstream stub return a realistic payload and check the assertion goes red on the old code: an empty body (`stub_hubee_create_subscription` with `body: ""`) lets a guard clause (`return if id.blank?`) skip the path, so the assertion passes for the wrong reason.
 - Every file ends with a newline.
 
