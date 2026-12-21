@@ -5,7 +5,6 @@
 - Tests: `bundle exec rspec` (one file or line: `bundle exec rspec spec/path/to/file_spec.rb:LINE`), `bundle exec cucumber`
 - Lint: `bundle exec rubocop` (auto-fix: `bundle exec rubocop -A`)
 - Security scan: `bundle exec brakeman -q` (run by CI)
-- Auto-test on save: `bundle exec guard`
 - Booting in development needs the gitignored key `config/credentials/development.key` (`config/master.key` optional). Tests need no key: their fake values are in `config/settings/test.yml`, and the test database is reached over the Unix socket as the OS user.
 
 ## Workflow
