@@ -68,10 +68,10 @@ class HubEE::Api
     url = "#{Settings.hubee.base_url}/teledossiers/v1/cases/#{case_id}"
 
     response = get(url)
-    return response.body if response.success?
+    return response.body if response.success? && response.body.is_a?(Hash)
     return if refusal?(response)
 
-    raise Error, "HubEE did not answer the case read (#{response.code})"
+    raise Error, "HubEE answered the case read with #{response.code} and no case"
   end
 
   def update_event(id:, case_id:, status: "RECEIVED")

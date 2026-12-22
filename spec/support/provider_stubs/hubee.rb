@@ -97,13 +97,14 @@ module ProviderStubs::HubEE
       .to_return(status: 204, body: "", headers: {})
   end
 
-  def stub_hubee_case(id:, created_at:)
+  def stub_hubee_case(id:, created_at:, recipient_siret: "21040107100019")
     stub_request(:get, "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1/cases/#{id}")
       .to_return(status: 200, body: {
         "id" => id,
         "status" => "DONE",
         "processCode" => "FormulaireQF",
         "externalId" => "Formulaire-QF-ABCDEF1234567-01",
+        "recipient" => {"type" => "SI", "companyRegister" => recipient_siret, "branchCode" => "04107"},
         "createDateTime" => created_at&.iso8601(3),
         "updateDateTime" => created_at&.iso8601(3),
       }.to_json, headers: {"Content-Type" => "application/json"})

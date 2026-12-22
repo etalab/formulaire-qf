@@ -8,6 +8,8 @@ class ProcessHubEENotification < BaseInteractor
 
     return unless event.sent? && event.status_update?
 
+    touch_recipient if shipment.nil? && event.processable?
+
     if event.final_status?
       close unless shipment&.closed?
     elsif event.processable?
@@ -24,6 +26,11 @@ class ProcessHubEENotification < BaseInteractor
   end
 
   private
+
+  def touch_recipient
+    recipient_siret = hubee_case&.dig("recipient", "companyRegister")
+    Collectivity.where(siret: recipient_siret).touch_all(:last_status_at) # rubocop:disable Rails/SkipsModelValidations
+  end
 
   def close
     close_case unless shipment&.final?
