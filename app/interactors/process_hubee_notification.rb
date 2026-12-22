@@ -62,7 +62,7 @@ class ProcessHubEENotification < BaseInteractor
   end
 
   def close_case
-    alert = shipment.nil? && !Shipment.hubee_ids_forgotten?(session.case_created_at(case_id: notification.case_id))
+    alert = shipment.nil? && !Shipment.hubee_ids_forgotten?(case_created_at)
     session.close_case(case_id: notification.case_id, current_status: event.case_current_status)
     return unless alert
 
@@ -79,8 +79,18 @@ class ProcessHubEENotification < BaseInteractor
     shipment.update!(hubee_folder_id: nil)
   end
 
+  def case_created_at
+    Time.zone.parse(hubee_case["createDateTime"].to_s) if hubee_case
+  end
+
   def event
     @event ||= HubEE::Event.new(session.event(id: notification.event_id, case_id: notification.case_id).body)
+  end
+
+  def hubee_case
+    return @hubee_case if defined?(@hubee_case)
+
+    @hubee_case = session.read_case(case_id: notification.case_id)
   end
 
   def notification

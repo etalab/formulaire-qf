@@ -15,16 +15,6 @@ class HubEE::Api
     get(url, query_params: {maxResult: ACTIVE_SUBSCRIPTIONS_LIMIT, status: "Actif", processCode: "FormulaireQF"})
   end
 
-  def case_created_at(case_id:)
-    url = "#{Settings.hubee.base_url}/teledossiers/v1/cases/#{case_id}"
-
-    response = get(url)
-    return Time.zone.parse(response.body["createDateTime"].to_s) if response.success?
-    return if refusal?(response)
-
-    raise Error, "HubEE did not answer the case read (#{response.code})"
-  end
-
   def close_case(case_id:, current_status:)
     response = create_event(case_id:, current_status:, new_status: "CLOSED")
     raise_unless_done(response, "the CLOSED event", "the case stays open")
@@ -72,6 +62,16 @@ class HubEE::Api
     url = "#{Settings.hubee.base_url}/teledossiers/v1/notifications"
 
     get(url, query_params: {maxResult: items_count})
+  end
+
+  def read_case(case_id:)
+    url = "#{Settings.hubee.base_url}/teledossiers/v1/cases/#{case_id}"
+
+    response = get(url)
+    return response.body if response.success?
+    return if refusal?(response)
+
+    raise Error, "HubEE did not answer the case read (#{response.code})"
   end
 
   def update_event(id:, case_id:, status: "RECEIVED")
