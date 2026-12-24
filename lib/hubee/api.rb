@@ -49,7 +49,7 @@ class HubEE::Api
   def event(id:, case_id:)
     url = "#{Settings.hubee.base_url}/teledossiers/v1/cases/#{case_id}/events/#{id}"
 
-    get(url)
+    read(url, "event")
   end
 
   def mark_folder_complete(folder_id:)
@@ -67,11 +67,7 @@ class HubEE::Api
   def read_case(case_id:)
     url = "#{Settings.hubee.base_url}/teledossiers/v1/cases/#{case_id}"
 
-    response = get(url)
-    return response.body if response.success? && response.body.is_a?(Hash)
-    return if refusal?(response)
-
-    raise Error, "HubEE answered the case read with #{response.code} and no case"
+    read(url, "case")
   end
 
   def update_event(id:, case_id:, status: "RECEIVED")
@@ -92,6 +88,14 @@ class HubEE::Api
   end
 
   private
+
+  def read(url, resource)
+    response = get(url)
+    return response.body if response.success? && response.body.is_a?(Hash)
+    return if refusal?(response)
+
+    raise Error, "HubEE answered the #{resource} read with #{response.code} and no #{resource}"
+  end
 
   def raise_unless_done(response, request, consequence)
     return response if response.success?
