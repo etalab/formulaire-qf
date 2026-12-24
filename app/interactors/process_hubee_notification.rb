@@ -8,6 +8,8 @@ class ProcessHubEENotification < BaseInteractor
 
     return unless event.sent? && event.status_update?
 
+    touch_recipient if shipment.nil? && event.processable?
+
     if event.final_status?
       close unless shipment&.closed?
     elsif event.processable?
@@ -24,6 +26,11 @@ class ProcessHubEENotification < BaseInteractor
   end
 
   private
+
+  def touch_recipient
+    recipient_siret = hubee_case&.dig("recipient", "companyRegister")
+    Collectivity.where(siret: recipient_siret).touch_all(:last_status_at) # rubocop:disable Rails/SkipsModelValidations
+  end
 
   def close
     close_case unless shipment&.final?
@@ -62,7 +69,7 @@ class ProcessHubEENotification < BaseInteractor
   end
 
   def close_case
-    alert = shipment.nil? && !Shipment.hubee_ids_forgotten?(session.case_created_at(case_id: notification.case_id))
+    alert = shipment.nil? && !Shipment.hubee_ids_forgotten?(case_created_at)
     session.close_case(case_id: notification.case_id, current_status: event.case_current_status)
     return unless alert
 
@@ -79,8 +86,18 @@ class ProcessHubEENotification < BaseInteractor
     shipment.update!(hubee_folder_id: nil)
   end
 
+  def case_created_at
+    Time.zone.parse(hubee_case["createDateTime"].to_s) if hubee_case
+  end
+
   def event
     @event ||= HubEE::Event.new(session.event(id: notification.event_id, case_id: notification.case_id).body)
+  end
+
+  def hubee_case
+    return @hubee_case if defined?(@hubee_case)
+
+    @hubee_case = session.read_case(case_id: notification.case_id)
   end
 
   def notification

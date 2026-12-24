@@ -252,6 +252,153 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
     end
   end
 
+  describe "a status for a case whose shipment the app no longer finds" do
+    subject(:process) { described_class.call(notification: {"caseId" => "case_uuid", "eventId" => "event_uuid", "processCode" => "FormulaireQF", "id" => "notification_uuid"}) }
+
+    let!(:recipient) { create(:collectivity, siret: "21010034300016", last_status_at: 100.days.ago) }
+    let!(:transmitter) { create(:collectivity, siret: "13002526500013", last_status_at: 100.days.ago) }
+
+    let(:hubee) { "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1" }
+    let(:new_status) { "SI_RECEIVED" }
+
+    before do
+      stub_hubee_token
+      stub_hubee_case(id: "case_uuid", created_at: 31.days.ago, recipient_siret: "21010034300016")
+      stub_request(:get, "#{hubee}/cases/case_uuid/events/event_uuid")
+        .to_return(status: 200, body: {
+          "actionType" => "STATUS_UPDATE",
+          "caseCurrentStatus" => "SENT",
+          "caseNewStatus" => new_status,
+          "createDateTime" => 1.hour.ago.iso8601(3),
+          "status" => "SENT",
+          "transmitter" => {"type" => "SI", "companyRegister" => "13002526500013", "branchCode" => "75107"},
+        }.to_json)
+      stub_request(:post, "#{hubee}/cases/case_uuid/events").to_return(status: 201, body: {"id" => "closed_event_uuid"}.to_json)
+      stub_request(:patch, "#{hubee}/cases/case_uuid/events/event_uuid").to_return(status: 204, body: "")
+      stub_request(:delete, "#{hubee}/notifications/notification_uuid").to_return(status: 204, body: "")
+    end
+
+    def case_read
+      a_request(:get, "#{hubee}/cases/case_uuid")
+    end
+
+    def event_receipt
+      a_request(:patch, "#{hubee}/cases/case_uuid/events/event_uuid").with(body: {"status" => "RECEIVED"})
+    end
+
+    def notification_deletion
+      a_request(:delete, "#{hubee}/notifications/notification_uuid")
+    end
+
+    shared_examples "a status that counts for no collectivité" do
+      it "moves no last status date, marks the event received and deletes the notification" do
+        expect { process }.not_to change { [recipient, transmitter].map { it.reload.last_status_at } }
+
+        expect(event_receipt).to have_been_made.once
+        expect(notification_deletion).to have_been_made.once
+      end
+    end
+
+    %w[SI_RECEIVED DONE].each do |status|
+      context "when the late status is #{status}" do
+        let(:new_status) { status }
+
+        it "counts as a status of the collectivité that received the case, not of the event's author" do
+          expect { process }.not_to change { transmitter.reload.last_status_at }
+
+          expect(recipient.reload.last_status_at).to be_within(1.minute).of(Time.current)
+        end
+      end
+    end
+
+    it "takes a collectivité that answers its old shipments late out of the silent ones" do
+      recipient.update!(last_status_at: nil)
+      create(:shipment, collectivity: recipient, hubee_case_id: "case_uuid", created_at: 45.days.ago)
+      create(:shipment, collectivity: recipient, hubee_case_id: "other_case_uuid", created_at: 40.days.ago)
+      Shipment.forget_hubee_ids
+
+      expect { process }.to change { Collectivity.silent.to_a }.from([recipient]).to([])
+    end
+
+    context "when HubEE itself changes the status, not the collectivité" do
+      let(:new_status) { "HUBEE_NOTIFIED" }
+
+      it_behaves_like "a status that counts for no collectivité"
+    end
+
+    context "when no collectivité has the recipient's SIRET" do
+      before do
+        stub_hubee_case(id: "case_uuid", created_at: 31.days.ago, recipient_siret: "21350238800019")
+      end
+
+      it_behaves_like "a status that counts for no collectivité"
+    end
+
+    context "when HubEE refuses to give the case" do
+      before do
+        stub_request(:get, "#{hubee}/cases/case_uuid").to_return(status: 404, body: {"errors" => ["not found"]}.to_json)
+      end
+
+      it_behaves_like "a status that counts for no collectivité"
+
+      context "when the status is final" do
+        let(:new_status) { "DONE" }
+
+        it_behaves_like "a status that counts for no collectivité"
+
+        it "asks HubEE for the case once" do
+          process
+
+          expect(case_read).to have_been_made.once
+        end
+      end
+    end
+
+    context "when HubEE does not answer the case read, then answers" do
+      before do
+        stub_request(:get, "#{hubee}/cases/case_uuid").to_timeout
+      end
+
+      it "fails with nothing written and the notification kept, then counts the status on the retry" do
+        expect { expect { process }.to raise_error(HubEE::Api::Error) }.not_to change { recipient.reload.last_status_at }
+        expect(event_receipt).not_to have_been_made
+        expect(notification_deletion).not_to have_been_made
+
+        stub_hubee_case(id: "case_uuid", created_at: 31.days.ago, recipient_siret: "21010034300016")
+        process
+
+        expect(recipient.reload.last_status_at).to be_within(1.minute).of(Time.current)
+        expect(notification_deletion).to have_been_made.once
+      end
+    end
+
+    context "when HubEE answers the case read with a page that is no case" do
+      before do
+        stub_request(:get, "#{hubee}/cases/case_uuid").to_return(status: 200, body: "<html>Maintenance</html>")
+      end
+
+      it "fails as when HubEE does not answer, so the job is retried, with nothing written and the notification kept" do
+        expect { expect { process }.to raise_error(HubEE::Api::Error) }.not_to change { recipient.reload.last_status_at }
+
+        expect(event_receipt).not_to have_been_made
+        expect(notification_deletion).not_to have_been_made
+      end
+    end
+
+    context "when the app still finds the shipment" do
+      before do
+        create(:shipment, collectivity: recipient, hubee_case_id: "case_uuid")
+      end
+
+      it "does not ask HubEE for the case" do
+        process
+
+        expect(case_read).not_to have_been_made
+        expect(notification_deletion).to have_been_made.once
+      end
+    end
+  end
+
   describe "closing a shipment in HubEE on its final status" do
     subject(:process) { described_class.call(notification: {"caseId" => "case_uuid", "eventId" => "event_uuid", "processCode" => "FormulaireQF", "id" => "notification_uuid"}) }
 
