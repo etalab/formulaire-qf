@@ -1,6 +1,21 @@
 require "rails_helper"
 
 RSpec.describe ReadHubEENotificationsJob, type: :job do
+  let(:hubee) { "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1" }
+
+  def stub_hubee_queue(*names, current_status:, new_status:)
+    stub_request(:get, "#{hubee}/notifications")
+      .with(query: hash_including("maxResult"))
+      .to_return(status: 200, body: names.map { |name| {"id" => "#{name}_notification", "caseId" => "#{name}_case", "eventId" => "#{name}_event", "processCode" => "FormulaireQF"} }.to_json)
+
+    names.each do |name|
+      stub_request(:get, "#{hubee}/cases/#{name}_case/events/#{name}_event")
+        .to_return(status: 200, body: {"actionType" => "STATUS_UPDATE", "caseCurrentStatus" => current_status, "caseNewStatus" => new_status, "createDateTime" => 1.hour.ago.iso8601(3), "status" => "SENT"}.to_json)
+      stub_request(:patch, "#{hubee}/cases/#{name}_case/events/#{name}_event").to_return(status: 204, body: "")
+      stub_request(:delete, "#{hubee}/notifications/#{name}_notification").to_return(status: 204, body: "")
+    end
+  end
+
   describe "#perform" do
     subject(:job) { described_class.perform_now(items_count: 1) }
 
@@ -139,23 +154,16 @@ RSpec.describe ReadHubEENotificationsJob, type: :job do
   describe "when HubEE refuses to close the case of one notification" do
     subject(:job) { described_class.perform_now(items_count:) }
 
-    let(:hubee) { "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1" }
     let(:collectivity) { create(:collectivity) }
     let(:items_count) { 2 }
 
     before do
       stub_hubee_token
-      stub_request(:get, "#{hubee}/notifications")
-        .with(query: hash_including("maxResult"))
-        .to_return(status: 200, body: %w[refused accepted].map { |name| {"id" => "#{name}_notification", "caseId" => "#{name}_case", "eventId" => "#{name}_event", "processCode" => "FormulaireQF"} }.to_json)
+      stub_hubee_queue("refused", "accepted", current_status: "SI_RECEIVED", new_status: "DONE")
 
       %w[refused accepted].each do |name|
         create(:shipment, collectivity:, hubee_case_id: "#{name}_case", hubee_folder_id: "#{name}_folder", hubee_status: :sent)
-        stub_request(:get, "#{hubee}/cases/#{name}_case/events/#{name}_event")
-          .to_return(status: 200, body: {"actionType" => "STATUS_UPDATE", "caseCurrentStatus" => "SI_RECEIVED", "caseNewStatus" => "DONE", "createDateTime" => 1.hour.ago.iso8601(3), "status" => "SENT"}.to_json)
-        stub_request(:patch, "#{hubee}/cases/#{name}_case/events/#{name}_event").to_return(status: 204, body: "")
         stub_request(:patch, "#{hubee}/folders/#{name}_folder").to_return(status: 204, body: "")
-        stub_request(:delete, "#{hubee}/notifications/#{name}_notification").to_return(status: 204, body: "")
       end
 
       stub_request(:post, "#{hubee}/cases/refused_case/events").to_return(status: 400, body: {"errors" => ["refused"]}.to_json)
