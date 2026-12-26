@@ -44,13 +44,12 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
         "updateDateTime" => nil,
       }
     end
-    let(:event_response) { instance_double(HubEE::Api::Response, body: event_payload) }
     let(:session) { instance_double(HubEE::Api) }
     let(:status) { "SI_RECEIVED" }
 
     before do
       allow(HubEE::Api).to receive(:session).and_return(session)
-      allow(session).to receive(:event).and_return(event_response)
+      allow(session).to receive(:event).and_return(event_payload)
       allow(session).to receive(:update_event)
       allow(session).to receive(:delete_notification)
     end
@@ -405,19 +404,25 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
     let!(:shipment) { create(:shipment, hubee_case_id: "case_uuid", hubee_folder_id: "folder_uuid", hubee_status: :sent) }
 
     let(:hubee) { "https://api.bas.hubee.numerique.gouv.fr/teledossiers/v1" }
-    let(:event_created_at) { 1.hour.ago }
-    let(:new_status) { "DONE" }
-
-    before do
-      stub_hubee_token
-      stub_request(:get, "#{hubee}/cases/case_uuid/events/event_uuid")
-        .to_return(status: 200, body: {
+    let(:event_answer) do
+      {
+        status: 200,
+        body: {
           "actionType" => "STATUS_UPDATE",
           "caseCurrentStatus" => "SI_RECEIVED",
           "caseNewStatus" => new_status,
           "createDateTime" => event_created_at&.iso8601(3),
           "status" => "SENT",
-        }.to_json)
+        }.to_json,
+      }
+    end
+    let(:event_created_at) { 1.hour.ago }
+    let(:event_url) { "#{hubee}/cases/case_uuid/events/event_uuid" }
+    let(:new_status) { "DONE" }
+
+    before do
+      stub_hubee_token
+      stub_request(:get, event_url).to_return(event_answer)
       stub_request(:post, "#{hubee}/cases/case_uuid/events").to_return(status: 201, body: {"id" => "closed_event_uuid"}.to_json)
       stub_request(:patch, "#{hubee}/cases/case_uuid/events/event_uuid").to_return(status: 204, body: "")
       stub_request(:delete, "#{hubee}/notifications/notification_uuid").to_return(status: 204, body: "")
@@ -433,6 +438,52 @@ RSpec.describe ProcessHubEENotification, type: :interactor do
 
     def notification_deletion
       a_request(:delete, "#{hubee}/notifications/notification_uuid")
+    end
+
+    {
+      "answers the status read with a 503" => {status: 503, body: {"errors" => ["unavailable"]}.to_json},
+      "answers the status read with a 429" => {status: 429, body: {"errors" => ["too many requests"]}.to_json},
+      "answers the status read with a maintenance page" => {status: 200, body: "<html>Maintenance</html>"},
+    }.each do |failure, answer|
+      context "when HubEE #{failure}, then gives the status" do
+        before do
+          stub_request(:get, event_url).to_return(answer, event_answer)
+          stub_request(:patch, "#{hubee}/folders/folder_uuid").to_return(status: 204, body: "")
+        end
+
+        it "keeps the notification and the shipment's status, then records the status on the retry" do
+          expect { process }.to raise_error(HubEE::Api::Error)
+
+          expect(shipment.reload).to have_attributes(hubee_status: "sent", hubee_folder_id: "folder_uuid")
+          expect(closed_event).not_to have_been_made
+          expect(a_request(:patch, event_url)).not_to have_been_made
+          expect(notification_deletion).not_to have_been_made
+
+          process
+
+          expect(shipment.reload).to have_attributes(hubee_status: "done", hubee_folder_id: nil)
+          expect(notification_deletion).to have_been_made.once
+        end
+      end
+    end
+
+    {
+      "with a JSON body" => {"errors" => ["not found"]}.to_json,
+      "with an HTML page" => "<html>Not Found</html>",
+    }.each do |format, body|
+      context "when HubEE refuses to give the status, #{format}" do
+        before do
+          stub_request(:get, event_url).to_return(status: 404, body:)
+        end
+
+        it "deletes the notification and leaves the shipment as it is, as a new read would get the same refusal" do
+          process
+
+          expect(shipment.reload).to have_attributes(hubee_status: "sent", hubee_folder_id: "folder_uuid")
+          expect(closed_event).not_to have_been_made
+          expect(notification_deletion).to have_been_made.once
+        end
+      end
     end
 
     describe "a final status for a case the app does not find" do

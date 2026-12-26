@@ -91,7 +91,7 @@ class ProcessHubEENotification < BaseInteractor
   end
 
   def event
-    @event ||= HubEE::Event.new(session.event(id: notification.event_id, case_id: notification.case_id).body)
+    @event ||= HubEE::Event.new(session.event(id: notification.event_id, case_id: notification.case_id))
   end
 
   def hubee_case
