@@ -14,7 +14,7 @@ RSpec.describe Shipment, type: :model do
   end
 
   describe "validations" do
-    subject { FactoryBot.build(:shipment) }
+    subject { FactoryBot.build(:shipment, reference: "ABCDEF1234567") }
 
     it { is_expected.to belong_to(:collectivity) }
     it { is_expected.to validate_presence_of(:reference) }
