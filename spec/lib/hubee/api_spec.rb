@@ -419,7 +419,7 @@ RSpec.describe HubEE::Api, type: :api do
     end
 
     describe "#event" do
-      subject(:response) { session.event(id:, case_id:) }
+      subject(:event) { session.event(id:, case_id:) }
 
       let(:id) { "3fa85f64-5717-4562-b3fc-2c963f66afa6" }
       let(:case_id) { "3fa85f64-5717-4562-b3fc-2c963f66afa6" }
@@ -429,10 +429,8 @@ RSpec.describe HubEE::Api, type: :api do
           stub_hubee_event
         end
 
-        it { is_expected.to be_a_success }
-
         it "retrieves the event" do
-          expect(response.body).to include("id" => "905055ea-ed37-4556-9db6-97ba89fcb91f")
+          expect(event).to include("id" => "905055ea-ed37-4556-9db6-97ba89fcb91f")
         end
       end
     end

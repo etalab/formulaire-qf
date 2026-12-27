@@ -16,7 +16,7 @@ module HubEE
     end
 
     def error?
-      @event["errors"].present?
+      @event.nil? || @event["errors"].present?
     end
 
     def final_status?
