@@ -5,14 +5,17 @@ class ReadHubEENotificationsJob < ApplicationJob
 
   def perform(items_count: 100)
     notifications = HubEE::Api.session.notifications(items_count:).body
-    refusals = []
+    failures = []
     notifications.each do |notification|
       ProcessHubEENotification.call(notification:)
     rescue HubEE::Api::Refused => refusal
-      refusals << refusal
+      failures << refusal
+    rescue HubEE::Api::Error => error
+      Sentry.capture_exception(error)
+      failures << error
     end
 
-    raise refusals.first if refusals.any?
+    raise failures.first if failures.any?
     return if notifications.size < items_count
 
     if notifications.any? { |notification| HubEE::Notification.new(notification).formulaire_qf? }
