@@ -97,7 +97,7 @@ RSpec.describe PurgeExpiredShipmentsJob, type: :job do
       def wait_until_both_purges_wait_on_a_lock(backend_pids)
         pids = Array.new(2) { backend_pids.pop(timeout: 5) }.join(", ")
         Timeout.timeout(5) do
-          sleep 0.01 until ActiveRecord::Base.connection.select_value("SELECT count(*) FROM pg_locks WHERE NOT granted AND pid IN (#{pids})") == 2
+          sleep 0.01 until ActiveRecord::Base.uncached { ActiveRecord::Base.connection.select_value("SELECT count(*) FROM pg_locks WHERE NOT granted AND pid IN (#{pids})") } == 2
         end
       end
 
